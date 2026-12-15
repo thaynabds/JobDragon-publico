@@ -27,6 +27,140 @@ repositório principal; a lista completa está em [docs/historico-issues-prs.md]
 - Licença: proibições explícitas (cópia, modificação, instalação, execução, hospedagem como serviço, uso comercial e treino de IA), sem exceção. Os READMEs passam a ser só leitura e apontam para a versão hospedada oficial; as instruções de instalação, o prompt para IA e o guia de deploy ficam só no repositório principal, em `docs/comercial/` (#261).
 - Espelho público: o código comercial da versão hospedada (pastas listadas em `scripts/espelho-comercial.mjs`) fica só no repositório principal. O espelho recebe e audita a árvore sem ele, e o CI garante que o núcleo não depende desse código (#258).
 
+## [1.5.2] - 2026-12-03
+
+### Adicionado
+- MCP: a IA lê e controla as telas da conta (#363).
+
+### Corrigido
+- MCP: a IA só desliga o envio automático; ligar continua com a pessoa (#366).
+- Publicação do painel compila com o Node 22 (#364).
+- README: contador de testes com os 7 testes novos do MCP (#363).
+
+## [1.5.1] - 2026-12-03
+
+### Adicionado
+- Extensão: Firefox para Android e validador oficial da Mozilla no CI (#360).
+- Conta: depois do cancelamento, a pessoa escolhe entre manter a conta, baixar os dados ou excluir tudo (#359).
+
+### Corrigido
+- Testes da ordem de exportar antes de excluir (#359).
+
+## [1.5.0] - 2026-12-03
+
+### Adicionado
+- Extensão: pacotes para as lojas do Chrome e do Firefox (#360).
+
+### Corrigido
+- Extensão: o aviso de configuração fala do token, não da API local (#360).
+
+## [1.4.4] - 2026-12-03
+
+### Corrigido
+- Login: renovação simultânea de duas abas não derruba mais a sessão (#357).
+- Coleta: board grande do Greenhouse não derruba mais a fonte (#355).
+
+## [1.4.3] - 2026-12-03
+
+### Adicionado
+- CI: contador automático de testes nos READMEs (#353).
+
+## [1.4.2] - 2026-12-03
+
+### Adicionado
+- Privacidade: regra de inatividade de 90 dias, com avisos por e-mail (#348).
+- Servidor: chave própria para cifrar os documentos pessoais (#349).
+
+### Corrigido
+- Privacidade: a regra de inatividade não depende mais do código comercial (#348).
+
+### Documentação
+- Textos da apresentação atualizados sobre extensão, dados e inatividade (#351).
+
+## [1.4.1] - 2026-12-02
+
+### Corrigido
+- Testes de perfil: CPF sintético nos exemplos, para o espelho passar na auditoria (#345).
+
+## [1.4.0] - 2026-12-02
+
+### Adicionado
+- Perfil: documentos pessoais cifrados (#345).
+
+### Testes
+- Botão Sair pelo nome no rodapé do menu, coberto pelo teste de ponta a ponta (#345).
+
+## [1.3.1] - 2026-12-02
+
+### Corrigido
+- Tutorial guiado sem escurecer a tela: só um contorno no elemento destacado (#344).
+
+## [1.3.0] - 2026-12-02
+
+### Alterado
+- Tutorial guiado destaca os elementos reais de cada tela (#344).
+
+## [1.2.0] - 2026-12-02
+
+### Adicionado
+- Tutorial guiado com opção de pular, extensão para download e preenchimento ampliado (#344).
+
+### Removido
+- CSS de acessibilidade que não era usado (#343).
+
+## [1.1.0] - 2026-12-02
+
+Versão marcada sem mudanças de código em relação à 1.0.1.
+
+## [1.0.1] - 2026-12-02
+
+### Adicionado
+- Idiomas completos: francês, mandarim simplificado, árabe, hindi, bengali, indonésio e urdu (com direção RTL) (#314 a #321).
+- Seletor de idioma nas páginas públicas e nas Configurações, e termos, privacidade e e-mails em 10 idiomas (#322, #323).
+- Checkout com chaves `pagar.*` em todos os idiomas (#322).
+- Menu na ordem de uso, com símbolos e tutorial visual (#327).
+- Prompt pronto para copiar no tutorial (#333).
+- Itens menos importantes do perfil ficam numa parte recolhida (#340).
+- Cota de armazenamento sem o teto de 200 MB (#335).
+
+### Corrigido
+- Cores seguem o tema do widget, e menu em coluna no celular (#342).
+- Vulnerabilidades críticas em cross-spawn e minimatch (#325, #326, #331).
+- Filtro comercial do espelho remove no índice temporário (#329).
+
+### Alterado
+- Widget de acessibilidade atualizado para 2.3.2 (#337).
+
+## [1.0.0] - 2026-11-30
+
+### Adicionado
+- Candidatura em um clique e perfil mais simples (#307).
+- Assistente `jobdragon-configurar` para os dados da vendedora e as chaves de pagamento; instalador único para servidor compartilhado (#299).
+- Confirmação de e-mail e recuperação de senha por link, por SMTP de qualquer provedor (#286).
+- Verificação em duas etapas, obrigatória para a equipe (#285).
+- Mercado Pago no Brasil e Paddle no exterior; páginas de Termos e Privacidade (#274).
+- Planos com aceite dos Termos no cadastro, teste de 5 dias e limites por plano no servidor (#275).
+- Painel de ADM, Cortesia, central de mensagens e alertas (#263).
+- Papéis novos e suspensão de conta com efeito imediato (#263).
+- Privacidade: cota, baixar todos os dados, apagar conta com prazo de 7 dias e auditoria encadeada por hash (#265).
+- Página de apresentação com prints e planos (#260).
+- Nome e sobrenome separados no cadastro e nas Configurações (#303).
+- Avisos de pagamento configuráveis, motivo do cancelamento e até quando usar (#297).
+
+### Corrigido
+- Migração nova do núcleo aceita depois das comerciais (#309).
+- Avisos de pagamento cumprimentam pelo nome digitado inteiro (#303).
+- Links escolhidos pela IA pedem confirmação; o site manda cabeçalhos contra frames (#273).
+- DNS rebinding no leitor de links, OCR com limite real e rotas caras com teto por conta (#280).
+- Limite de contas novas por IP e IP real atrás do proxy (#284).
+- ZIP dos dados gerado em disco aos pedaços, cache de tradução pequeno e limitador de login com teto (#271).
+
+### Alterado
+- O produto passa a se chamar Job Dragon (#272).
+- Produção só no servidor próprio em jobdragon.works; o Render sai (#304, #289, #282).
+- Código comercial fica só no repositório principal; o espelho recebe a árvore sem ele (#258).
+- Licença: código só para leitura, com proibições explícitas e sem exceção para avaliação (#261).
+
 ## [0.9.1] - 2026-11-14
 
 ### Adicionado
