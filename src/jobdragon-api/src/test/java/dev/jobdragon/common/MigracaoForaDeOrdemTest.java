@@ -15,9 +15,10 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import dev.jobdragon.ApiTestSupport;
 
 /**
- * O banco de produção já tem as migrações comerciais (V1000+). Uma migração nova do núcleo (V22, V23...) fica com
- * número menor e o Flyway, por padrão, a recusa como "fora de ordem" e a API não sobe. Este teste reproduz esse banco
- * num H2 separado: aplica tudo, desfaz a V22 e roda de novo com a configuração da aplicação.
+ * O banco de produção já tem migrações posteriores à V22 (as comerciais, V1000+, e a V23 do núcleo). Uma migração nova
+ * do núcleo (V22, V23...) fica com número menor e o Flyway, por padrão, a recusa como "fora de ordem" e a API não sobe.
+ * Este teste reproduz esse banco num H2 separado: aplica tudo, desfaz a V22 e roda de novo com a configuração da
+ * aplicação. Não depende da pasta comercial, que não existe no espelho público.
  */
 class MigracaoForaDeOrdemTest extends ApiTestSupport {
 
@@ -31,10 +32,10 @@ class MigracaoForaDeOrdemTest extends ApiTestSupport {
         Flyway config = Flyway.configure().configuration(flywayDaAplicacao.getConfiguration()).dataSource(banco).load();
         config.migrate();
 
-        // Volta o banco ao estado de produção antes deste deploy: V1003 aplicada e V22 ainda não.
+        // Volta o banco ao estado de produção antes deste deploy: há migrações depois da V22 aplicadas e a V22 ainda não.
         JdbcTemplate jdbc = new JdbcTemplate(banco);
         assertThat(jdbc.queryForObject("select max(cast(\"version\" as int)) from \"flyway_schema_history\" where \"version\" is not null", Integer.class))
-                .isGreaterThanOrEqualTo(1000);
+                .isGreaterThan(22);
         jdbc.update("delete from \"flyway_schema_history\" where \"version\" = '22'");
         jdbc.execute("alter table profile_entry alter column skills varchar(500)");
 

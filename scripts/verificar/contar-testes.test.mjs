@@ -1,6 +1,6 @@
 // Testes do contador de testes dos READMEs (node --test scripts/verificar/contar-testes.test.mjs).
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
@@ -28,8 +28,9 @@ test("não conta os testes da pasta comercial (o espelho público tem o mesmo n�
       (s, e) => s + (e.isDirectory() ? contarEm(join(dir, e.name)) : (readFileSync(join(dir, e.name), "utf8").match(/^\s*@(Test|ParameterizedTest|RepeatedTest|TestFactory|TestTemplate)\b/gm) ?? []).length),
       0,
     );
-  const comerciais = contarEm(pasta);
-  assert.ok(comerciais > 0, "controle: a pasta comercial tem testes");
+  // No espelho público a pasta comercial não existe: então não há o que descontar, e a conta vale do mesmo jeito.
+  const comerciais = existsSync(pasta) ? contarEm(pasta) : 0;
+  if (existsSync(pasta)) assert.ok(comerciais > 0, "controle: a pasta comercial tem testes");
   const todos = contarEm("src/jobdragon-api/src/test");
   assert.equal(contar().api, todos - comerciais, "a contagem da API é tudo menos os comerciais");
 });
