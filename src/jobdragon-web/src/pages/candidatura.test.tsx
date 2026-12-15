@@ -26,6 +26,7 @@ const ui = (node: React.ReactNode) =>
   );
 
 beforeEach(() => {
+  window.localStorage.clear();
   Object.values(mocks).forEach((m) => m.mockReset());
   mocks.envioAutomatico.mockResolvedValue({ data: { ativo: false, liberado: false, confirmados: 0, limite: 10 } });
 });
@@ -62,6 +63,42 @@ describe("candidatura automática", () => {
     await waitFor(() => expect(aba.location.href).toBe("https://acme.test/1#jobdragon-candidatar"));
     expect(mocks.candidatar).toHaveBeenCalledWith("job-1");
     expect(aba.opener).toBeNull();
+  });
+
+  it("marca a vaga aberta e a marcação continua depois de recarregar a tela", async () => {
+    mocks.applications.mockResolvedValue({ data: { content: [app("1", "Dev Java"), app("2", "Dev Kotlin")], totalElements: 2 } });
+    mocks.candidatar.mockResolvedValue({ data: { applicationId: "1", url: "https://acme.test/1", jaEnviada: false } });
+    vi.spyOn(window, "open").mockReturnValue({ opener: {}, location: { href: "" } } as unknown as Window);
+    const primeira = ui(<CandidaturaAutomaticaPage />);
+    await userEvent.click(await screen.findByRole("button", { name: "Próxima vaga (2)" }));
+    await waitFor(() => expect(screen.getByText("Aberta")).toBeTruthy());
+    primeira.unmount();
+    ui(<CandidaturaAutomaticaPage />);
+    expect(await screen.findByRole("button", { name: "Próxima vaga (1)" })).toBeTruthy();
+    expect(screen.getByText("Aberta")).toBeTruthy();
+    expect(JSON.parse(window.localStorage.getItem("jobdragon.candidaturaAutomatica.abertas") ?? "[]")).toEqual(["1"]);
+  });
+
+  it("seleciona em lote e tira da fila, com a marcação das já abertas", async () => {
+    mocks.applications
+      .mockResolvedValueOnce({ data: { content: [app("1", "Dev Java"), app("2", "Dev Kotlin")], totalElements: 2 } })
+      .mockResolvedValue({ data: { content: [], totalElements: 0 } });
+    mocks.batchTransition.mockResolvedValue({ data: { updated: 2, failed: [] } });
+    window.localStorage.setItem("jobdragon.candidaturaAutomatica.abertas", JSON.stringify(["1"]));
+    ui(<CandidaturaAutomaticaPage />);
+    await userEvent.click(await screen.findByRole("button", { name: "Marcar as já abertas (1)" }));
+    expect((screen.getByRole("checkbox", { name: "Selecionar Dev Java" }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole("checkbox", { name: "Selecionar Dev Kotlin" }) as HTMLInputElement).checked).toBe(false);
+    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Dev Kotlin" }));
+    await userEvent.click(screen.getByRole("button", { name: "Tirar da fila selecionadas (2)" }));
+    await waitFor(() =>
+      expect(mocks.batchTransition).toHaveBeenCalledWith({
+        ids: ["1", "2"],
+        toState: "CLOSED",
+        evidence: "Tirada da fila de candidatura automática pela pessoa",
+      }),
+    );
+    expect(window.localStorage.getItem("jobdragon.candidaturaAutomatica.abertas")).toBe("[]");
   });
 
   it("o X tira a candidatura da fila como encerrada, com o motivo no histórico", async () => {
