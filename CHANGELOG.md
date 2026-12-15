@@ -7,6 +7,16 @@ repositório principal; a lista completa está em [docs/historico-issues-prs.md]
 ## [Não lançado]
 
 ### Adicionado
+- Candidatura automática: botão × para tirar cada vaga da fila, marcação das vagas já abertas (guardada neste navegador) e remoção em lote, em blocos de 100 (#389, #392).
+- Central de pendências: encerrar candidatura sem atualização de etapa (#390).
+
+### Corrigido
+- Versão 1.5.3 alinhada nos READMEs, no painel e na API (#391).
+- Testes do espelho público não dependem mais da pasta comercial, que só existe no repositório principal (#393).
+
+## [1.5.3] - 2026-12-04
+
+### Adicionado
 - Meus dados: cota de arquivos por conta (25 MB por padrão, configurável) com barra de uso em Configurações; "Baixar todos os meus dados" gera um ZIP com cada tabela da pessoa em JSON e os arquivos originais, com a senha e uma vez por dia, também com a conta suspensa; sem hash de senha, sessões, códigos de recuperação ou hash de tokens (#265).
 - Apagar a conta agora dá 7 dias para desistir: a conta para na hora (sessões e tokens revogados), entrar de novo dentro do prazo cancela e avisa, e depois do prazo tudo é apagado de vez (#265).
 - Auditoria encadeada por hash: cada registro guarda o hash do anterior e um verificador aponta o primeiro registro alterado ou apagado. No PostgreSQL, um gatilho recusa UPDATE, DELETE e TRUNCATE na auditoria (#265).
