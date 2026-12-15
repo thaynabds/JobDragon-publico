@@ -10,6 +10,7 @@ const api = vi.hoisted(() => ({
   pending: vi.fn(),
   acceptSuggestion: vi.fn(),
   checkSource: vi.fn(),
+  batchTransition: vi.fn(),
   dismissSuggestion: vi.fn(),
   createProfile: vi.fn(),
   profile: vi.fn(),
@@ -77,5 +78,25 @@ describe("central de pendências (#17, #38)", () => {
     await user.click(screen.getByRole("button", { name: "Marcar como conferida" }));
     await waitFor(() => expect(api.checkSource).toHaveBeenCalledWith("s1", { jobsRegistered: 0, note: null }));
     expect(screen.getAllByRole("link", { name: "Abrir" }).some((link) => link.getAttribute("href") === "https://linkedin.com/jobs")).toBe(true);
+  });
+
+  it("encerra uma candidatura sem atualização para ela sair da lista", async () => {
+    api.pending
+      .mockResolvedValueOnce({
+        data: [{ type: "NO_UPDATE", priority: "LOW", applicationId: "a3", eventId: null, sourceId: null, company: "Acme", title: "Dev Java", message: "Sem atualização", dueAt: null, url: null, suggestedState: null, confidence: null, detail: "2026-11-09T17:41:49Z" }],
+      })
+      .mockResolvedValue({ data: [] });
+    api.batchTransition.mockResolvedValue({ data: { updated: 1, failed: [] } });
+    const user = userEvent.setup({ delay: null });
+    renderAt("/", [{ path: "/", element: <PendingList /> }]);
+
+    await user.click(await screen.findByRole("button", { name: "Encerrar" }));
+    await waitFor(() =>
+      expect(api.batchTransition).toHaveBeenCalledWith({
+        ids: ["a3"],
+        toState: "CLOSED",
+        evidence: "Encerrada pela pessoa na central de pendências",
+      }),
+    );
   });
 });

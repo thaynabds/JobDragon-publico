@@ -40,6 +40,21 @@ export function CandidaturaAutomaticaPage() {
     }
   };
 
+  /** Tira a candidatura da fila (estado "encerrada", com o motivo no histórico). A pessoa pode reabri-la na tela da candidatura. */
+  const retirar = async (app: (typeof itens)[number]) => {
+    setNotice(null);
+    try {
+      const { data } = await api.batchTransition({ ids: [app.id], toState: "CLOSED", evidence: t("autoApply.removedReason") });
+      setNotice({
+        tone: data.failed.length > 0 ? "error" : "success",
+        text: t("board.batchDone", { updated: data.updated, failed: data.failed.length }),
+      });
+      fila.reload();
+    } catch (err) {
+      setNotice({ tone: "error", text: errorMessage(err) });
+    }
+  };
+
   return (
     <div className="page">
       <div className="page-header">
@@ -77,6 +92,9 @@ export function CandidaturaAutomaticaPage() {
                 <div className="row-actions">
                   <Button variant="primary" onClick={() => void abrir(app)}>
                     {t("autoApply.apply")}
+                  </Button>
+                  <Button variant="ghost" aria-label={t("autoApply.remove")} title={t("autoApply.remove")} onClick={() => void retirar(app)}>
+                    ×
                   </Button>
                 </div>
               </li>

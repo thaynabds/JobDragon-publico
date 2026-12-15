@@ -63,4 +63,20 @@ describe("candidatura automática", () => {
     expect(mocks.candidatar).toHaveBeenCalledWith("job-1");
     expect(aba.opener).toBeNull();
   });
+
+  it("o X tira a candidatura da fila como encerrada, com o motivo no histórico", async () => {
+    mocks.applications.mockResolvedValueOnce({ data: { content: [app("1", "Dev Java")], totalElements: 1 } }).mockResolvedValue({ data: { content: [], totalElements: 0 } });
+    mocks.batchTransition.mockResolvedValue({ data: { updated: 1, failed: [] } });
+    ui(<CandidaturaAutomaticaPage />);
+    await userEvent.click(await screen.findByRole("button", { name: "Tirar da fila" }));
+    await waitFor(() =>
+      expect(mocks.batchTransition).toHaveBeenCalledWith({
+        ids: ["1"],
+        toState: "CLOSED",
+        evidence: "Tirada da fila de candidatura automática pela pessoa",
+      }),
+    );
+    expect(mocks.candidatar).not.toHaveBeenCalled();
+    expect(mocks.applications).toHaveBeenCalledTimes(2);
+  });
 });
