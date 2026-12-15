@@ -8,7 +8,7 @@
 
 > Language: [Português](README.md) | **English** | [Español](README.es.md)
 
-[![Version](https://img.shields.io/badge/version-0.9.1-7c3aed)](https://github.com/thaynabds/JobDragonQuest-publico/releases/tag/v0.9.1)
+[![Version](https://img.shields.io/badge/version-1.5.3-7c3aed)](https://github.com/thaynabds/JobDragonQuest-publico/releases/tag/v1.5.3)
 [![License](https://img.shields.io/badge/license-all%20rights%20reserved-6b7280)](#license)
 [![CI](https://github.com/thaynabds/JobDragonQuest-publico/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/thaynabds/JobDragonQuest-publico/actions/workflows/ci.yml)
 [![Tests](https://img.shields.io/badge/tests-521%20passing-16a34a)](#quality-and-security)
@@ -18,7 +18,7 @@
 
 **A job search platform live at [jobdragon.works](https://jobdragon.works): it finds jobs, shows how well they match and applies for you, in Brazil and abroad.**
 
-**Author:** [Thayná Batista da Silva](https://github.com/thaynabds) · **Repository:** [public](https://github.com/thaynabds/JobDragonQuest-publico) · **Version:** 0.9.1
+**Author:** [Thayná Batista da Silva](https://github.com/thaynabds) · **Repository:** [public](https://github.com/thaynabds/JobDragonQuest-publico) · **Version:** 1.5.3
 
 ## Use it now
 
@@ -38,7 +38,7 @@ Job Dragon brings it all into one explainable hub:
 
 ## Features
 
-### Implemented (v0.9.1)
+### Implemented (v1.5.3)
 
 | Area | What it does |
 |---|---|
