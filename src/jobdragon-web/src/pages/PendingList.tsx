@@ -75,6 +75,24 @@ export function PendingList({ onChange }: { onChange?: () => void }) {
         </>
       );
     }
+    if (item.type === "NO_UPDATE" && item.applicationId) {
+      const applicationId = item.applicationId;
+      return (
+        <>
+          <Link to={`/candidaturas/${applicationId}`}>{t("common.open")}</Link>
+          <Button
+            onClick={() =>
+              void act(
+                () => api.batchTransition({ ids: [applicationId], toState: "CLOSED", evidence: t("pending.closedReason") }),
+                t("common.saved"),
+              )
+            }
+          >
+            {t("pending.close")}
+          </Button>
+        </>
+      );
+    }
     if (item.sourceId) {
       return <Link to="/fontes">{t("common.open")}</Link>;
     }
