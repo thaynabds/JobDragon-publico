@@ -622,7 +622,9 @@ export const TOOLS = [
     description: "Mostra as candidaturas que esperam a revisão da pessoa antes do envio.",
     schema: z.object({}),
     readOnly: true,
-    run: (client) => client.request("GET", apiPath(["assist", "review"])),
+    // A fila de revisão do painel são as candidaturas no estado RECOMMENDED (ReviewQueuePage). A rota antiga
+    // /assist/review exige vaga e perfil e não existe nesta forma: dava "não encontrado".
+    run: (client) => client.request("GET", apiPath(["applications"], { state: "RECOMMENDED", size: 20 })),
   }),
   tool({
     name: "jobdragon_envio_automatico_estado",
