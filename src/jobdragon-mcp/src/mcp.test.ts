@@ -143,6 +143,14 @@ describe("ferramentas", () => {
     }
   });
 
+  it("fila em lote só lê: somente leitura, sem URL externa e sem pedir confirmação (#lote)", () => {
+    const lote = byName["jobdragon_fila_lote"];
+    if (!lote) throw new Error("ferramenta jobdragon_fila_lote não registrada");
+    expect(lote.readOnly).toBe(true);
+    expect(lote.openWorld).toBeUndefined();
+    expect(needsConfirmation(lote)).toBe(false);
+  });
+
   it("ferramenta que abre URL escolhida pelo modelo pede confirmação e avisa o cliente (openWorldHint)", async () => {
     for (const name of ["jobdragon_ler_vaga_do_link", "jobdragon_ler_link_documento"]) {
       expect(needsConfirmation(byName[name]!)).toBe(true);
