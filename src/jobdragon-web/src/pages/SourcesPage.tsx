@@ -117,6 +117,18 @@ export function SourcesPage() {
     });
 
   const frequencyLabel = (minutes: number) => frequencyText(minutes, t);
+  /** Apaga as fontes marcadas, depois de uma confirmação só. */
+  const deleteSelected = () => {
+    if (!window.confirm(t("sources.deleteSelectedConfirm", { count: selected.length }))) return Promise.resolve();
+    const ids = [...selected];
+    return run(async () => {
+      for (const id of ids) {
+        await api.deleteSource(id);
+      }
+      setSelected([]);
+      return t("common.saved");
+    });
+  };
   const toggle = (id: string) => setSelected((current) => (current.includes(id) ? current.filter((x) => x !== id) : [...current, id]));
   const all = sources.data ?? [];
 
@@ -218,6 +230,7 @@ export function SourcesPage() {
           <div className="bulk-bar" role="region" aria-label={t("sources.selected", { count: selected.length })}>
             <strong>{t("sources.selected", { count: selected.length })}</strong>
             <Button variant="primary" disabled={busy} onClick={() => void runSelected()}>{t("sources.runSelected")}</Button>
+            <Button variant="danger" disabled={busy} onClick={() => void deleteSelected()}>{t("sources.deleteSelected")}</Button>
             <InfoTip text={t("help.sources.runSelected")} />
             <Button onClick={() => void bulk({ sourceIds: selected, enabled: false }, t("common.saved"))}>{t("sources.pause")}</Button>
             <InfoTip text={t("help.sources.pause")} />

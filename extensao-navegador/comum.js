@@ -70,7 +70,9 @@ const NOME = ["nome", "first name", "given name", "primeiro nome"];
 const SOBRENOME = ["sobrenome", "last name", "family name", "surname"];
 const EMAIL = ["email", "e-mail", "e-mail address", "email address", "endereco de e-mail"];
 const TELEFONE = ["telefone", "phone", "phone number", "celular", "mobile", "mobile phone", "whatsapp"];
-const LINK_DO_PERFIL = { linkedin: /linkedin/, github: /github/, portfolio: /portfolio|portfólio|website/ };
+// Campos que o formulário chama de jeitos diferentes: o rótulo cai na categoria da resposta do perfil.
+const CATEGORIA_DO_ROTULO = { current_title: /cargo atual|current (job )?title|job title/, work_mode: /modalidade|work ?mode|modelo de trabalho|presencial|hibrid|remote/, languages: /idioma|language/ };
+const LINK_DO_PERFIL = { linkedin: /linkedin/, github: /github/, portfolio: /portfolio|portfólio/, website: /website|\bsite\b|pagina pessoal/ };
 
 /**
  * Decide o que colocar em cada campo de texto vazio, com os dados da vaga salva no Job Dragon (previa). Nunca mexe em
@@ -102,6 +104,11 @@ function valorParaRotulo(rotulo, contato, respostas) {
   if (link) {
     const achado = respostas.find((resposta) => resposta.category === link);
     return achado ? achado.answer : null;
+  }
+  const porCategoria = Object.keys(CATEGORIA_DO_ROTULO).find((categoria) => CATEGORIA_DO_ROTULO[categoria].test(rotulo));
+  if (porCategoria) {
+    const achado = respostas.find((resposta) => resposta.category === porCategoria);
+    if (achado) return achado.answer;
   }
   const pergunta = respostas.find((resposta) => normalizarRotulo(resposta.question) === rotulo);
   return pergunta ? pergunta.answer : null;

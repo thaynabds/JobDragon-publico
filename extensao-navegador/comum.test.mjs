@@ -138,3 +138,20 @@ test("evidência do envio traz data, hora e o endereço para conferir", () => {
   assert.match(texto, /2026-11-12T10:00:00\.000Z/);
   assert.match(texto, /Conferir em: https:\/\/empresa\.test\/vagas\/1$/);
 });
+
+test("preenche site, cargo atual e modalidade quando o perfil tem a resposta", () => {
+  const previa = {
+    name: "Ana Souza",
+    answers: [
+      { question: "Link do seu site?", answer: "https://ana.example", category: "website" },
+      { question: "Qual é o seu cargo atual?", answer: "Analista", category: "current_title" },
+      { question: "Qual modalidade de trabalho você aceita?", answer: "Remoto, Híbrido", category: "work_mode" },
+    ],
+  };
+  const campos = [campo(0, "Website"), campo(1, "Cargo atual"), campo(2, "Modalidade de trabalho")];
+  assert.deepEqual(decidirPreenchimento(campos, previa), [
+    { indice: 0, valor: "https://ana.example" },
+    { indice: 1, valor: "Analista" },
+    { indice: 2, valor: "Remoto, Híbrido" },
+  ]);
+});

@@ -62,6 +62,15 @@ export function AttachmentsSection({ applicationId }: { applicationId: string })
             list.reload();
           })
         }
+        onDeleteMany={(docs) =>
+          void act(async () => {
+            if (!window.confirm(t("documents.deleteSelectedConfirm", { count: docs.length }))) return;
+            for (const doc of docs) {
+              await api.deleteDocument(doc.id);
+            }
+            list.reload();
+          })
+        }
         describe={(doc) => `${formatDate(doc.createdAt)} · ${Math.ceil(doc.sizeBytes / 1024)} KB`}
       />
     </Card>

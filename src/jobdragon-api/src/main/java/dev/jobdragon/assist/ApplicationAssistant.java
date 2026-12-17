@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
@@ -16,6 +17,9 @@ import dev.jobdragon.applications.ApplicationDtos.TransitionRequest;
 import dev.jobdragon.applications.ApplicationEnums.EventSource;
 import dev.jobdragon.applications.ApplicationService;
 import dev.jobdragon.applications.ApplicationState;
+import dev.jobdragon.career.CareerService;
+import dev.jobdragon.common.domain.WorkMode;
+import dev.jobdragon.common.error.DomainException;
 import dev.jobdragon.common.error.NotFoundException;
 import dev.jobdragon.common.text.SkillNormalizer;
 import dev.jobdragon.identity.AuthService;
@@ -78,15 +82,17 @@ public class ApplicationAssistant {
     private final ApplicationService applications;
     private final EnvioAutomaticoService envioAutomatico;
     private final AuthService auth;
+    private final CareerService career;
 
     ApplicationAssistant(JobService jobs, ProfileService profiles, MatchingEngine matching, ApplicationService applications,
-            EnvioAutomaticoService envioAutomatico, AuthService auth) {
+            EnvioAutomaticoService envioAutomatico, AuthService auth, CareerService career) {
         this.jobs = jobs;
         this.profiles = profiles;
         this.matching = matching;
         this.applications = applications;
         this.envioAutomatico = envioAutomatico;
         this.auth = auth;
+        this.career = career;
     }
 
     /** Vaga salva com esta URL e o perfil que mais combina com ela. Vaga de outra conta responde como inexistente. */
@@ -135,9 +141,7 @@ public class ApplicationAssistant {
         ProfileResponse p = profiles.get(userId, profileId);
         List<SuggestedAnswer> list = new ArrayList<>();
 
-        String salary = p.salaryExpectation() == null ? null
-                : plain(p.salaryExpectation()) + " " + (p.salaryCurrency() == null ? "" : p.salaryCurrency())
-                        + (p.salaryPeriod() == null ? "" : " (" + p.salaryPeriod().name().toLowerCase(Locale.ROOT) + ")");
+        String salary = salaryFor(userId, job, p);
         list.add(answer("salary", "Qual a sua pretensão salarial?", salary == null ? null : salary.strip(), "salaryExpectation"));
         if (p.currentSalary() != null) {
             list.add(answer("salary", "Qual o seu salário atual?", plain(p.currentSalary()), "currentSalary"));
@@ -164,6 +168,24 @@ public class ApplicationAssistant {
         }
         if (p.portfolioUrl() != null) {
             list.add(answer("portfolio", "Link do seu portfólio", p.portfolioUrl(), "portfolioUrl"));
+        }
+        if (p.websiteUrl() != null) {
+            list.add(answer("website", "Link do seu site?", p.websiteUrl(), "websiteUrl"));
+        }
+        if (p.currentTitle() != null) {
+            list.add(answer("current_title", "Qual é o seu cargo atual?", p.currentTitle(), "currentTitle"));
+        }
+        if (p.workModes() != null && !p.workModes().isEmpty()) {
+            String modes = p.workModes().stream().sorted().map(ApplicationAssistant::modalidade)
+                    .collect(Collectors.joining(", "));
+            list.add(answer("work_mode", "Qual modalidade de trabalho você aceita?", modes, "workModes"));
+        }
+        if (p.languages() != null && !p.languages().isEmpty()) {
+            String languages = p.languages().stream()
+                    .map(l -> (l.code() == null ? "" : l.code().toUpperCase(Locale.ROOT))
+                            + (l.level() == null ? "" : " (" + l.level().name().toLowerCase(Locale.ROOT) + ")"))
+                    .map(String::strip).collect(Collectors.joining(", "));
+            list.add(answer("languages", "Quais idiomas você fala?", languages, "languages"));
         }
 
         // Tempo com cada tecnologia que a vaga pede.
@@ -277,6 +299,68 @@ public class ApplicationAssistant {
             parts.add(skill.days() + (skill.days() == 1 ? " dia" : " dias"));
         }
         return parts.isEmpty() ? "Menos de um dia" : String.join(", ", parts);
+    }
+
+    private static String modalidade(WorkMode mode) {
+        return switch (mode) {
+            case REMOTE -> "Remoto";
+            case HYBRID -> "Híbrido";
+            case ONSITE -> "Presencial";
+        };
+    }
+
+    /**
+     * Pretensão para esta vaga. Se a vaga publica faixa na mesma moeda e período do perfil, a pretensão fica dentro
+     * dela: a do perfil se couber, o mínimo se ficar abaixo, o máximo se passar. Sem pretensão no perfil, usa o mínimo
+     * da faixa. Sem faixa na vaga, usa a do perfil; se nem ela existe, a mediana das vagas da conta com cargo parecido
+     * (só no plano que tem essa faixa; sem o plano, fica em branco).
+     */
+    String salaryFor(UUID userId, JobResponse job, ProfileResponse p) {
+        String periodo = p.salaryPeriod() == null ? null : p.salaryPeriod().name();
+        // O perfil usa HOURLY/MONTHLY/YEARLY e a vaga HOUR/MONTH/YEAR: a comparação é pela unidade da vaga.
+        String unidade = p.salaryPeriod() == null ? null : switch (p.salaryPeriod()) {
+            case HOURLY -> "HOUR";
+            case MONTHLY -> "MONTH";
+            case YEARLY -> "YEAR";
+        };
+        boolean mesmaUnidade = Objects.equals(job.salaryCurrency(), p.salaryCurrency()) && Objects.equals(job.salaryPeriod(), unidade);
+        BigDecimal valor = p.salaryExpectation();
+        String moeda = p.salaryCurrency();
+        String per = periodo;
+        if ((job.salaryMin() != null || job.salaryMax() != null) && (p.salaryCurrency() == null || mesmaUnidade)) {
+            BigDecimal min = job.salaryMin() != null ? job.salaryMin() : job.salaryMax();
+            BigDecimal max = job.salaryMax() != null ? job.salaryMax() : job.salaryMin();
+            if (valor == null || valor.compareTo(min) < 0) {
+                valor = min;
+            } else if (valor.compareTo(max) > 0) {
+                valor = max;
+            }
+            moeda = job.salaryCurrency() != null ? job.salaryCurrency() : moeda;
+            per = job.salaryPeriod() != null ? switch (job.salaryPeriod()) {
+                case "HOUR" -> "HOURLY";
+                case "MONTH" -> "MONTHLY";
+                default -> "YEARLY";
+            } : per;
+        } else if (valor == null) {
+            valor = mercado(userId, job.title(), p.salaryCurrency(), unidade);
+        }
+        if (valor == null) {
+            return null;
+        }
+        return plain(valor) + " " + (moeda == null ? "" : moeda)
+                + (per == null ? "" : " (" + per.toLowerCase(Locale.ROOT) + ")");
+    }
+
+    /** Mediana de mercado do cargo, só se a conta tem o recurso; sem ele (ou sem vagas comparáveis), null. */
+    private BigDecimal mercado(UUID userId, String cargo, String moeda, String periodo) {
+        try {
+            return career.salary(userId, cargo).stream()
+                    .filter(s -> Objects.equals(s.currency(), moeda) && Objects.equals(s.period(), periodo))
+                    .map(CareerService.SalaryStats::median)
+                    .findFirst().orElse(null);
+        } catch (DomainException semPlano) {
+            return null;
+        }
     }
 
     private static String plain(BigDecimal value) {

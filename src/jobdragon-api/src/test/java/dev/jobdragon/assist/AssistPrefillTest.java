@@ -1,6 +1,7 @@
 package dev.jobdragon.assist;
 
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -50,6 +51,57 @@ class AssistPrefillTest extends ApiTestSupport {
         postJson(token, "/api/v1/assist/prefill", "{\"url\":\"" + URL + "\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Pessoa Teste"));
+    }
+
+    private String jobWithSalary(String token, String url, String salary) throws Exception {
+        return read(postJson(token, "/api/v1/jobs", """
+                {"source":"MANUAL","url":"%s","company":"Faixa SA","title":"Desenvolvedora Java",
+                 "workMode":"REMOTE",%s"requirements":[{"kind":"MANDATORY","text":"Java","skill":"Java","minYears":1}]}"""
+                .formatted(url, salary)).andExpect(status().isCreated()), "$.id");
+    }
+
+    @Test
+    void salaryFitsTheJobRangeAndDefaultsToItsMinimum() throws Exception {
+        String token = newUser();
+        postJson(token, "/api/v1/profiles", """
+                {"name":"Java","seniority":"JUNIOR","salaryExpectation":5000,"salaryCurrency":"BRL","salaryPeriod":"MONTHLY",
+                 "skills":[{"name":"Java","level":3}]}""");
+        // Pretensão do perfil abaixo da faixa: sobe para o mínimo da vaga.
+        jobWithSalary(token, "https://empresa.test/vagas/faixa-baixa",
+                "\"salaryMin\":7000,\"salaryMax\":9000,\"salaryCurrency\":\"BRL\",\"salaryPeriod\":\"MONTH\",");
+        postJson(token, "/api/v1/assist/prefill", "{\"url\":\"https://empresa.test/vagas/faixa-baixa\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.answers[?(@.category == 'salary')].answer").value(hasItem("7000 BRL (monthly)")));
+    }
+
+    @Test
+    void salaryAboveTheRangeIsCappedAtItsMaximum() throws Exception {
+        String token = newUser();
+        postJson(token, "/api/v1/profiles", """
+                {"name":"Java","seniority":"JUNIOR","salaryExpectation":12000,"salaryCurrency":"BRL","salaryPeriod":"MONTHLY",
+                 "skills":[{"name":"Java","level":3}]}""");
+        jobWithSalary(token, "https://empresa.test/vagas/faixa-alta",
+                "\"salaryMin\":7000,\"salaryMax\":9000,\"salaryCurrency\":\"BRL\",\"salaryPeriod\":\"MONTH\",");
+        postJson(token, "/api/v1/assist/prefill", "{\"url\":\"https://empresa.test/vagas/faixa-alta\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.answers[?(@.category == 'salary')].answer").value(hasItem("9000 BRL (monthly)")));
+    }
+
+    @Test
+    void extraProfileFieldsAreFilledWhenTheProfileHasThem() throws Exception {
+        String token = newUser();
+        postJson(token, "/api/v1/profiles", """
+                {"name":"Java","seniority":"JUNIOR","currentTitle":"Analista","workModes":["REMOTE","HYBRID"],
+                 "languages":[{"code":"en","level":"C1"}],
+                 "options":{"socialName":"Thayná"},"websiteUrl":"https://site.example",
+                 "skills":[{"name":"Java","level":3}]}""");
+        jobWithSalary(token, "https://empresa.test/vagas/extras", "");
+        postJson(token, "/api/v1/assist/prefill", "{\"url\":\"https://empresa.test/vagas/extras\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.answers[?(@.category == 'current_title')].answer").value(hasItem("Analista")))
+                .andExpect(jsonPath("$.answers[?(@.category == 'work_mode')].answer").value(hasItem("Remoto, Híbrido")))
+                .andExpect(jsonPath("$.answers[?(@.category == 'languages')].answer").value(hasItem("EN (c1)")))
+                .andExpect(jsonPath("$.answers[?(@.category == 'website')].answer").value(hasItem(startsWith("https://site.example"))));
     }
 
     @Test
