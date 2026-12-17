@@ -1,7 +1,9 @@
 package dev.jobdragon.jobs;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -119,11 +121,11 @@ public class JobService {
         PageRequest pageable = PageRequest.of(Math.max(page, 0), Math.clamp(size, 1, MAX_PAGE_SIZE));
         Page<JobPosting> result;
         if (favoritesOnly) {
-            result = repository.findByUserIdAndFavoriteTrueOrderByFoundAtDesc(userId, pageable);
+            result = repository.findByUserIdAndHiddenAtIsNullAndFavoriteTrueOrderByFoundAtDesc(userId, pageable);
         } else if (sourceId == null) {
-            result = repository.findByUserIdOrderByFoundAtDesc(userId, pageable);
+            result = repository.findByUserIdAndHiddenAtIsNullOrderByFoundAtDesc(userId, pageable);
         } else {
-            result = repository.findByUserIdAndWatchedSourceIdOrderByFoundAtDesc(userId, sourceId, pageable);
+            result = repository.findByUserIdAndHiddenAtIsNullAndWatchedSourceIdOrderByFoundAtDesc(userId, sourceId, pageable);
         }
         return result.map(JobSummary::of);
     }
@@ -140,6 +142,22 @@ public class JobService {
         JobPosting job = load(userId, jobId);
         job.markFavorite(favorite);
         return JobSummary.of(job);
+    }
+
+    /**
+     * Tira vagas da lista da conta (uma ou várias de uma vez). Só afeta vagas da própria conta; as que já estavam
+     * ocultas não contam de novo. Devolve quantas foram ocultadas agora.
+     */
+    @Transactional
+    public int hide(UUID userId, Collection<UUID> ids) {
+        List<JobPosting> owned = repository.findByUserIdAndIdIn(userId, ids).stream()
+                .filter(job -> !job.isHidden()).toList();
+        Instant now = clock.instant();
+        owned.forEach(job -> job.hide(now));
+        if (!owned.isEmpty()) {
+            audit.record(userId, "job.hidden", "job", null, String.valueOf(owned.size()));
+        }
+        return owned.size();
     }
 
     @Transactional(readOnly = true)
@@ -161,7 +179,8 @@ public class JobService {
                 .map(JobSimilarity.Profile::of).toList();
         List<SimilarJob> found = new ArrayList<>();
         for (JobPosting job : repository.findByUserIdOrderByFoundAtDesc(userId, PageRequest.of(0, SIMILAR_POOL))) {
-            if (basisIds.contains(job.getId()) || exclude.contains(job.getId()) || job.getStatus() == JobStatus.CLOSED) {
+            if (basisIds.contains(job.getId()) || exclude.contains(job.getId()) || job.getStatus() == JobStatus.CLOSED
+                    || job.isHidden()) {
                 continue;
             }
             JobSimilarity.Profile candidate = JobSimilarity.Profile.of(job);

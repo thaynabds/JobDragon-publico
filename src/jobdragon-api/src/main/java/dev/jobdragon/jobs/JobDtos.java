@@ -93,6 +93,13 @@ public final class JobDtos {
     public record FavoriteRequest(boolean favorite) {
     }
 
+    /** Vagas a tirar da lista; de 1 a 100 por pedido. */
+    public record HideRequest(@NotNull @Size(min = 1, max = 100) List<@NotNull UUID> ids) {
+    }
+
+    public record HiddenResponse(int count) {
+    }
+
     /**
      * Vaga parecida com uma base (favorita ou candidatura recente). {@code score} de 0 a 100; a explicação traz a vaga
      * de base mais parecida e as palavras do cargo e competências em comum.

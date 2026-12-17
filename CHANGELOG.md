@@ -9,6 +9,8 @@ repositório principal; a lista completa está em [docs/historico-issues-prs.md]
 ### Adicionado
 - Candidatura automática: botão × para tirar cada vaga da fila, marcação das vagas já abertas (guardada neste navegador) e remoção em lote, em blocos de 100 (#389, #392).
 - Central de pendências: encerrar candidatura sem atualização de etapa (#390).
+- Vagas: botão × para tirar cada vaga da lista e remoção em lote das marcadas. Tirar da lista não apaga nada: candidaturas e histórico continuam ligados à vaga (#402).
+- Vagas: a semelhança mínima escolhida fica guardada neste navegador e volta ao abrir a página (#402).
 
 ### Corrigido
 - Versão 1.5.3 alinhada nos READMEs, no painel e na API (#391).

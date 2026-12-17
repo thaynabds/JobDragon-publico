@@ -51,6 +51,29 @@ export function JobsPage() {
   const [aviso, setAviso] = useState<{ tone: "success" | "error" | "info"; text: string } | null>(null);
   const [ocupado, setOcupado] = useState(false);
 
+  /** Tira vagas da lista (X ou seleção em lote). Não apaga: candidaturas e histórico continuam salvos. */
+  const tirarDaLista = async (ids: string[]) => {
+    setAviso(null);
+    setOcupado(true);
+    try {
+      await api.hideJobs(ids);
+      setSelecionadas((atual) => {
+        const proximo = new Set(atual);
+        ids.forEach((id) => proximo.delete(id));
+        return proximo;
+      });
+      // Esvaziou a página atual: volta uma página, se houver.
+      if (page > 0 && jobs.data && ids.length >= jobs.data.content.length) setPage(page - 1);
+      else jobs.reload();
+      setRefreshKey((value) => value + 1);
+      setAviso({ tone: "success", text: t("jobs.hiddenDone", { count: ids.length }) });
+    } catch (err) {
+      setAviso({ tone: "error", text: errorMessage(err) });
+    } finally {
+      setOcupado(false);
+    }
+  };
+
   /** Um clique: prepara a candidatura e abre a vaga; a extensão preenche e envia. */
   const candidatar = async (jobId: string, title: string) => {
     setAviso(null);
@@ -347,6 +370,9 @@ export function JobsPage() {
               {t("jobs.applySelected", { count: selecionadas.size })}
             </Button>
             <InfoTip text={t("help.jobs.applySelected")} />
+            <Button disabled={ocupado || selecionadas.size === 0} onClick={() => void tirarDaLista([...selecionadas])}>
+              {t("jobs.hideSelected", { count: selecionadas.size })}
+            </Button>
           </div>
           <ul className="job-cards">
             {jobs.data.content.map((job, indice) => (
@@ -398,6 +424,16 @@ export function JobsPage() {
                     onClick={() => void toggleFavorite(job.id, !job.favorite)}
                   >
                     {job.favorite ? "★" : "☆"}
+                  </button>
+                  <button
+                    type="button"
+                    className="icon-action"
+                    title={t("jobs.hideThis", { title: job.title })}
+                    aria-label={t("jobs.hideThis", { title: job.title })}
+                    disabled={ocupado}
+                    onClick={() => void tirarDaLista([job.id])}
+                  >
+                    ×
                   </button>
                 </div>
               </li>

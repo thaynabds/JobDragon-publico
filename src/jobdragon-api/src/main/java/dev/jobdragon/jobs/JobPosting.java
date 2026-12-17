@@ -118,6 +118,10 @@ public class JobPosting extends AssignedIdEntity {
     @Column(name = "watched_source_id")
     private UUID watchedSourceId;
 
+    /** Quando a vaga foi tirada da lista. Não apaga a vaga: candidaturas e histórico continuam ligados a ela. */
+    @Column(name = "oculta_em")
+    private Instant hiddenAt;
+
     protected JobPosting() {
     }
 
@@ -259,6 +263,16 @@ public class JobPosting extends AssignedIdEntity {
 
     void markFavorite(boolean value) {
         this.favorite = value;
+    }
+
+    void hide(Instant now) {
+        if (this.hiddenAt == null) {
+            this.hiddenAt = now;
+        }
+    }
+
+    public boolean isHidden() {
+        return hiddenAt != null;
     }
 
     public UUID getWatchedSourceId() {
