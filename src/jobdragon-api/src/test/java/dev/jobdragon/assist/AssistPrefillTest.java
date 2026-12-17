@@ -41,6 +41,18 @@ class AssistPrefillTest extends ApiTestSupport {
     }
 
     @Test
+    void semNomeSocialOPrefillUsaONomeDaConta() throws Exception {
+        String token = newUser();
+        postJson(token, "/api/v1/profiles", "{\"name\":\"Java\",\"seniority\":\"JUNIOR\",\"skills\":[{\"name\":\"Java\",\"level\":3}]}");
+        savedJob(token);
+
+        // newUser() cadastra a conta com o nome "Pessoa Teste"; o perfil não tem nome social.
+        postJson(token, "/api/v1/assist/prefill", "{\"url\":\"" + URL + "\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Pessoa Teste"));
+    }
+
+    @Test
     void anotherAccountsJobAndUnknownOrInvalidUrlsAreNotFoundOrRejected() throws Exception {
         String owner = newUser();
         postJson(owner, "/api/v1/profiles", "{\"name\":\"Java\",\"seniority\":\"JUNIOR\",\"skills\":[{\"name\":\"Java\",\"level\":3}]}");

@@ -18,6 +18,7 @@ import dev.jobdragon.applications.ApplicationService;
 import dev.jobdragon.applications.ApplicationState;
 import dev.jobdragon.common.error.NotFoundException;
 import dev.jobdragon.common.text.SkillNormalizer;
+import dev.jobdragon.identity.AuthService;
 import dev.jobdragon.jobs.JobDtos.JobResponse;
 import dev.jobdragon.jobs.JobDtos.RequirementDto;
 import dev.jobdragon.jobs.JobRequirement;
@@ -76,14 +77,16 @@ public class ApplicationAssistant {
     private final MatchingEngine matching;
     private final ApplicationService applications;
     private final EnvioAutomaticoService envioAutomatico;
+    private final AuthService auth;
 
     ApplicationAssistant(JobService jobs, ProfileService profiles, MatchingEngine matching, ApplicationService applications,
-            EnvioAutomaticoService envioAutomatico) {
+            EnvioAutomaticoService envioAutomatico, AuthService auth) {
         this.jobs = jobs;
         this.profiles = profiles;
         this.matching = matching;
         this.applications = applications;
         this.envioAutomatico = envioAutomatico;
+        this.auth = auth;
     }
 
     /** Vaga salva com esta URL e o perfil que mais combina com ela. Vaga de outra conta responde como inexistente. */
@@ -95,7 +98,12 @@ public class ApplicationAssistant {
         ProfileResponse p = profiles.get(userId, profileId);
         ProfileOptions options = p.options();
         // Nome social e contato ficam nas opções do perfil. O nome do perfil é só um rótulo e nunca vira nome da pessoa.
+        // Sem nome social, vale o nome da própria conta (o cadastro), para o formulário não ficar sem nome.
         String name = options == null ? null : options.socialName();
+        if (name == null || name.isBlank()) {
+            String conta = auth.get(userId).getDisplayName();
+            name = conta == null || conta.isBlank() ? null : conta.strip();
+        }
         String email = options == null ? null : options.contactEmail();
         String phone = options == null ? null : options.phone();
         return new Prefill(jobId, job.company(), job.title(), profileId, p.name(), name, email, phone,
