@@ -9,6 +9,7 @@ import { ASSISTENTES, roteiro, type Assistente } from "./assistentes.js";
 import { z } from "zod";
 
 import { apiPath, type Client } from "./client.js";
+import { buscarFilaLote } from "./lote.js";
 
 export const MAX_OUTPUT_CHARS = 60_000;
 
@@ -607,12 +608,23 @@ export const TOOLS = [
     run: (client) => client.request("POST", apiPath(["notifications", "read-all"]), {}),
   }),
   tool({
+    name: "jobdragon_fila_lote",
+    title: "Fila de candidatura em lote",
+    description:
+      "Lista a fila PREPARED agrupada por vaga (júnior, pleno e estágio), marca candidaturas repetidas e mostra o que ficou fora do perfil. Só lê: não envia nada e não muda etapa.",
+    schema: z.object({}),
+    readOnly: true,
+    run: (client) => buscarFilaLote(client),
+  }),
+  tool({
     name: "jobdragon_revisao",
     title: "Ver a fila de revisão",
     description: "Mostra as candidaturas que esperam a revisão da pessoa antes do envio.",
     schema: z.object({}),
     readOnly: true,
-    run: (client) => client.request("GET", apiPath(["assist", "review"])),
+    // A fila de revisão do painel são as candidaturas no estado RECOMMENDED (ReviewQueuePage). A rota antiga
+    // /assist/review exige vaga e perfil e não existe nesta forma: dava "não encontrado".
+    run: (client) => client.request("GET", apiPath(["applications"], { state: "RECOMMENDED", size: 20 })),
   }),
   tool({
     name: "jobdragon_envio_automatico_estado",

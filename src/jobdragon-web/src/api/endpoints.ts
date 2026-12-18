@@ -131,6 +131,8 @@ export const api = {
     }),
   sourceRuns: (sourceId: string) => request<SourceRun[]>(`/api/v1/sources/${id(sourceId)}/runs`),
 
+  /** Tira vagas da lista da conta; não apaga nada. */
+  hideJobs: (ids: string[]) => request<{ count: number }>("/api/v1/jobs/ocultar", { method: "POST", body: { ids } }),
   setFavorite: (jobId: string, favorite: boolean) =>
     request<JobSummary>(`/api/v1/jobs/${id(jobId)}/favorite`, {
       method: "PUT",

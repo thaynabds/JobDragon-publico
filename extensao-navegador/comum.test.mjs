@@ -2,7 +2,32 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { apiValida, campoDoPerfil, chamar, decidirPreenchimento, ehSensivel, evidenciaDeEnvio, paginaValida, podeEnviar, tokenValido } from "./comum.js";
+import { apiValida, apagarEspera, campoDoPerfil, chamar, decidirPreenchimento, ehSensivel, evidenciaDeEnvio, guardarEspera, lerEspera, paginaValida, podeEnviar, tokenValido } from "./comum.js";
+
+/** Armazenamento em memória com a mesma forma de chrome.storage.session (get/set assíncronos). */
+function armazenamentoFalso() {
+  const dados = {};
+  return {
+    async get(chave) {
+      return { [chave]: structuredClone(dados[chave]) };
+    },
+    async set(itens) {
+      Object.assign(dados, structuredClone(itens));
+    },
+  };
+}
+
+test("a espera pela candidatura enviada à mão sobrevive a um novo service worker (usa o armazenamento, não a memória)", async () => {
+  const sessao = armazenamentoFalso();
+  await guardarEspera(sessao, 7, "https://empresa.test/vagas/1");
+  await guardarEspera(sessao, 9, "https://empresa.test/vagas/2");
+  // Um service worker recém-iniciado enxerga a mesma lista: nada depende de variável em memória.
+  assert.deepEqual(await lerEspera(sessao), { 7: "https://empresa.test/vagas/1", 9: "https://empresa.test/vagas/2" });
+  await apagarEspera(sessao, 7);
+  assert.deepEqual(await lerEspera(sessao), { 9: "https://empresa.test/vagas/2" });
+  await apagarEspera(sessao, 9);
+  assert.deepEqual(await lerEspera(sessao), {});
+});
 
 const previaDeExemplo = {
   name: "Ana Maria Souza",
@@ -137,4 +162,21 @@ test("evidência do envio traz data, hora e o endereço para conferir", () => {
   const texto = evidenciaDeEnvio("https://empresa.test/vagas/1", new Date("2026-11-12T10:00:00Z"));
   assert.match(texto, /2026-11-12T10:00:00\.000Z/);
   assert.match(texto, /Conferir em: https:\/\/empresa\.test\/vagas\/1$/);
+});
+
+test("preenche site, cargo atual e modalidade quando o perfil tem a resposta", () => {
+  const previa = {
+    name: "Ana Souza",
+    answers: [
+      { question: "Link do seu site?", answer: "https://ana.example", category: "website" },
+      { question: "Qual é o seu cargo atual?", answer: "Analista", category: "current_title" },
+      { question: "Qual modalidade de trabalho você aceita?", answer: "Remoto, Híbrido", category: "work_mode" },
+    ],
+  };
+  const campos = [campo(0, "Website"), campo(1, "Cargo atual"), campo(2, "Modalidade de trabalho")];
+  assert.deepEqual(decidirPreenchimento(campos, previa), [
+    { indice: 0, valor: "https://ana.example" },
+    { indice: 1, valor: "Analista" },
+    { indice: 2, valor: "Remoto, Híbrido" },
+  ]);
 });

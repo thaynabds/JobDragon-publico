@@ -81,6 +81,21 @@ class MatchingEngineTest {
     }
 
     @Test
+    void midLevelProfileIsBlockedFromSeniorJobsButNotFromMidOrJuniorOnes() {
+        ProfileSnapshot pleno = new ProfileSnapshot(UUID.randomUUID(), "Pleno", Seniority.MID, 60,
+                List.of("Desenvolvedora Java"), List.of("Recife"), Set.of(WorkMode.REMOTE),
+                Map.of("java", skill("Java", 4, "2")), Map.of("pt", LanguageLevel.NATIVE));
+
+        assertThat(engine.evaluate(pleno, job(WorkMode.REMOTE, null, Seniority.SENIOR,
+                List.of(mandatory("Java", "java", null)), List.of())).blockers())
+                .extracting(MatchResult.Blocker::code).containsExactly("SENIORITY");
+        assertThat(engine.evaluate(pleno, job(WorkMode.REMOTE, null, Seniority.MID,
+                List.of(mandatory("Java", "java", null)), List.of())).blockers()).isEmpty();
+        assertThat(engine.evaluate(pleno, job(WorkMode.REMOTE, null, Seniority.JUNIOR,
+                List.of(mandatory("Java", "java", null)), List.of())).blockers()).isEmpty();
+    }
+
+    @Test
     void highScoreDoesNotOverrideEliminatoryBlockers() {
         MatchResult result = engine.evaluate(javaProfile(), job(WorkMode.ONSITE, "São Paulo - SP", Seniority.SENIOR,
                 List.of(mandatory("Java", "java", null)),

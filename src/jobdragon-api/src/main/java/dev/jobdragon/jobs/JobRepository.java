@@ -17,15 +17,18 @@ interface JobRepository extends JpaRepository<JobPosting, UUID> {
 
     List<JobPosting> findByUserIdAndCompanyNormAndTitleNorm(UUID userId, String companyNorm, String titleNorm);
 
-    Page<JobPosting> findByUserIdOrderByFoundAtDesc(UUID userId, Pageable pageable);
+    Page<JobPosting> findByUserIdAndHiddenAtIsNullOrderByFoundAtDesc(UUID userId, Pageable pageable);
 
-    Page<JobPosting> findByUserIdAndFavoriteTrueOrderByFoundAtDesc(UUID userId, Pageable pageable);
+    Page<JobPosting> findByUserIdAndHiddenAtIsNullAndFavoriteTrueOrderByFoundAtDesc(UUID userId, Pageable pageable);
+
+    /** Pool para vagas parecidas e estatísticas: todas, inclusive as ocultas. */
+    Page<JobPosting> findByUserIdOrderByFoundAtDesc(UUID userId, Pageable pageable);
 
     List<JobPosting> findByUserIdAndFavoriteTrue(UUID userId);
 
     List<JobPosting> findByUserIdAndIdIn(UUID userId, Collection<UUID> ids);
 
-    Page<JobPosting> findByUserIdAndWatchedSourceIdOrderByFoundAtDesc(UUID userId, UUID watchedSourceId, Pageable pageable);
+    Page<JobPosting> findByUserIdAndHiddenAtIsNullAndWatchedSourceIdOrderByFoundAtDesc(UUID userId, UUID watchedSourceId, Pageable pageable);
 
     long countByUserId(UUID userId);
 }

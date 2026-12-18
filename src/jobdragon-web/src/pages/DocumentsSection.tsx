@@ -290,6 +290,15 @@ export function DocumentsSection({ profileId, onAdded }: { profileId: string; on
             list.reload();
           })
         }
+        onDeleteMany={(docs) =>
+          void act(async () => {
+            if (!window.confirm(t("documents.deleteSelectedConfirm", { count: docs.length }))) return;
+            for (const doc of docs) {
+              await api.deleteDocument(doc.id);
+            }
+            list.reload();
+          })
+        }
         onDownload={(doc) => void act(() => saveDownload(doc))}
         describe={(doc) => `${label("documentKind", doc.kind)} · v${doc.version} · ${formatDate(doc.createdAt)} · ${Math.ceil(doc.sizeBytes / 1024)} KB`}
       />
@@ -301,31 +310,66 @@ export function DocumentList({
   items,
   onRead,
   onDelete,
+  onDeleteMany,
   onDownload,
   describe,
 }: {
   items: StoredDocument[];
   onRead?: (doc: StoredDocument) => void;
   onDelete: (doc: StoredDocument) => void;
+  onDeleteMany: (docs: StoredDocument[]) => void;
   onDownload: (doc: StoredDocument) => void;
   describe: (doc: StoredDocument) => string;
 }) {
   const { t } = useI18n();
+  const [marcados, setMarcados] = useState<string[]>([]);
+  const escolhidos = items.filter((doc) => marcados.includes(doc.id));
+  const alternar = (id: string) =>
+    setMarcados((atual) => (atual.includes(id) ? atual.filter((x) => x !== id) : [...atual, id]));
   return (
-    <ul className="contact-list">
-      {items.map((doc) => (
-        <li key={doc.id}>
-          <strong>{doc.name}</strong>
-          <span className="small muted">{describe(doc)}</span>
-          <div className="row-actions">
-            <Button onClick={() => onDownload(doc)}>{t("documents.download", { name: doc.name })}</Button>
-            {onRead && <Button onClick={() => onRead(doc)}>{t("documents.readStored", { name: doc.name })}</Button>}
-            <Button variant="danger" onClick={() => onDelete(doc)}>
-              {t("documents.delete", { name: doc.name })}
+    <>
+      {items.length > 1 && (
+        <div className="bulk-bar" role="region" aria-label={t("documents.selectAll")}>
+          <label className="check-row">
+            <input
+              type="checkbox"
+              checked={items.length > 0 && escolhidos.length === items.length}
+              onChange={() => setMarcados(escolhidos.length === items.length ? [] : items.map((doc) => doc.id))}
+            />
+            {t("documents.selectAll")}
+          </label>
+          {escolhidos.length > 0 && (
+            <Button variant="danger" onClick={() => onDeleteMany(escolhidos)}>
+              {t("documents.deleteSelected", { count: escolhidos.length })}
             </Button>
-          </div>
-        </li>
-      ))}
-    </ul>
+          )}
+        </div>
+      )}
+      <ul className="contact-list">
+        {items.map((doc) => (
+          <li key={doc.id}>
+            <div className="kanban-item">
+              <input
+                type="checkbox"
+                aria-label={t("documents.selectOne", { name: doc.name })}
+                checked={marcados.includes(doc.id)}
+                onChange={() => alternar(doc.id)}
+              />
+              <div>
+                <strong>{doc.name}</strong>
+                <span className="small muted">{describe(doc)}</span>
+              </div>
+            </div>
+            <div className="row-actions">
+              <Button onClick={() => onDownload(doc)}>{t("documents.download", { name: doc.name })}</Button>
+              {onRead && <Button onClick={() => onRead(doc)}>{t("documents.readStored", { name: doc.name })}</Button>}
+              <Button variant="danger" onClick={() => onDelete(doc)}>
+                {t("documents.delete", { name: doc.name })}
+              </Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

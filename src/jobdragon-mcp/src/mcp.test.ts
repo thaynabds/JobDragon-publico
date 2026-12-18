@@ -143,6 +143,30 @@ describe("ferramentas", () => {
     }
   });
 
+  it("fila em lote só lê: somente leitura, sem URL externa e sem pedir confirmação (#lote)", () => {
+    const lote = byName["jobdragon_fila_lote"];
+    if (!lote) throw new Error("ferramenta jobdragon_fila_lote não registrada");
+    expect(lote.readOnly).toBe(true);
+    expect(lote.openWorld).toBeUndefined();
+    expect(needsConfirmation(lote)).toBe(false);
+  });
+
+  it("fila de revisão lê as candidaturas RECOMMENDED pela rota de candidaturas (não pela rota antiga, que dava não encontrado)", async () => {
+    const chamadas: string[] = [];
+    const client = {
+      async request(method: string, path: string) {
+        chamadas.push(`${method} ${path}`);
+        return { content: [], totalPages: 0 };
+      },
+    } as unknown as Client;
+    const revisao = byName["jobdragon_revisao"];
+    if (!revisao) throw new Error("ferramenta jobdragon_revisao não registrada");
+    await revisao.run(client, {});
+    expect(chamadas).toHaveLength(1);
+    expect(chamadas[0]).toMatch(/^GET \/api\/v1\/applications\?/);
+    expect(chamadas[0]).toContain("state=RECOMMENDED");
+  });
+
   it("ferramenta que abre URL escolhida pelo modelo pede confirmação e avisa o cliente (openWorldHint)", async () => {
     for (const name of ["jobdragon_ler_vaga_do_link", "jobdragon_ler_link_documento"]) {
       expect(needsConfirmation(byName[name]!)).toBe(true);

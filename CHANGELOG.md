@@ -6,11 +6,17 @@ repositório principal; a lista completa está em [docs/historico-issues-prs.md]
 
 ## [Não lançado]
 
+## [1.6.0] - 2026-12-17
+
 ### Adicionado
+- Perfil: mínimo mensal por nível (júnior e pleno) define a pretensão de cada vaga. Sem faixa salarial, a vaga usa o mínimo do nível; com faixa, o valor fica dentro dela (#410).
 - Candidatura automática: botão × para tirar cada vaga da fila, marcação das vagas já abertas (guardada neste navegador) e remoção em lote, em blocos de 100 (#389, #392).
 - Central de pendências: encerrar candidatura sem atualização de etapa (#390).
+- Vagas: botão × para tirar cada vaga da lista e remoção em lote das marcadas. Tirar da lista não apaga nada: candidaturas e histórico continuam ligados à vaga (#402).
+- Vagas: a semelhança mínima escolhida fica guardada neste navegador e volta ao abrir a página (#402).
 
 ### Corrigido
+- Extensão do navegador 1.2.1: a candidatura enviada à mão é registrada mesmo se o navegador encerrou a extensão enquanto a pessoa revisava a vaga. A lista de vagas à espera agora fica no armazenamento de sessão, não na memória.
 - Versão 1.5.3 alinhada nos READMEs, no painel e na API (#391).
 - Testes do espelho público não dependem mais da pasta comercial, que só existe no repositório principal (#393).
 
@@ -422,7 +428,8 @@ Versão marcada sem mudanças de código em relação à 1.0.1.
 - Núcleo da API: contas, perfis, vagas, compatibilidade, candidaturas de qualquer origem, Kanban, pendências e auditoria,
   rodando no PostgreSQL local.
 
-[Não lançado]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.6.2...develop
+[Não lançado]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v1.6.0...develop
+[1.6.0]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v1.5.3...v1.6.0
 [0.6.2]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.5.1...v0.6.0

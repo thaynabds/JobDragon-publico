@@ -70,7 +70,9 @@ const NOME = ["nome", "first name", "given name", "primeiro nome"];
 const SOBRENOME = ["sobrenome", "last name", "family name", "surname"];
 const EMAIL = ["email", "e-mail", "e-mail address", "email address", "endereco de e-mail"];
 const TELEFONE = ["telefone", "phone", "phone number", "celular", "mobile", "mobile phone", "whatsapp"];
-const LINK_DO_PERFIL = { linkedin: /linkedin/, github: /github/, portfolio: /portfolio|portfólio|website/ };
+// Campos que o formulário chama de jeitos diferentes: o rótulo cai na categoria da resposta do perfil.
+const CATEGORIA_DO_ROTULO = { current_title: /cargo atual|current (job )?title|job title/, work_mode: /modalidade|work ?mode|modelo de trabalho|presencial|hibrid|remote/, languages: /idioma|language/ };
+const LINK_DO_PERFIL = { linkedin: /linkedin/, github: /github/, portfolio: /portfolio|portfólio/, website: /website|\bsite\b|pagina pessoal/ };
 
 /**
  * Decide o que colocar em cada campo de texto vazio, com os dados da vaga salva no Job Dragon (previa). Nunca mexe em
@@ -102,6 +104,11 @@ function valorParaRotulo(rotulo, contato, respostas) {
   if (link) {
     const achado = respostas.find((resposta) => resposta.category === link);
     return achado ? achado.answer : null;
+  }
+  const porCategoria = Object.keys(CATEGORIA_DO_ROTULO).find((categoria) => CATEGORIA_DO_ROTULO[categoria].test(rotulo));
+  if (porCategoria) {
+    const achado = respostas.find((resposta) => resposta.category === porCategoria);
+    if (achado) return achado.answer;
   }
   const pergunta = respostas.find((resposta) => normalizarRotulo(resposta.question) === rotulo);
   return pergunta ? pergunta.answer : null;
@@ -144,6 +151,28 @@ export function podeEnviar({ campos, captcha, confirmado, automatico = false }) 
     return { ok: false, motivo: "Há consentimentos vazios. Marque você mesmo antes de enviar." };
   }
   return { ok: true, motivo: null };
+}
+
+const CHAVE_DA_ESPERA = "esperando";
+
+/**
+ * Abas em que a extensão preencheu e espera a pessoa enviar (aba -> endereço da vaga). Fica no armazenamento de
+ * sessão, não na memória: o navegador encerra o service worker enquanto a pessoa revisa, e a lista precisa sobreviver.
+ */
+export async function lerEspera(sessao) {
+  const dados = await sessao.get(CHAVE_DA_ESPERA);
+  return dados[CHAVE_DA_ESPERA] ?? {};
+}
+
+export async function guardarEspera(sessao, aba, url) {
+  const atual = await lerEspera(sessao);
+  await sessao.set({ [CHAVE_DA_ESPERA]: { ...atual, [String(aba)]: url } });
+}
+
+export async function apagarEspera(sessao, aba) {
+  const atual = await lerEspera(sessao);
+  delete atual[String(aba)];
+  await sessao.set({ [CHAVE_DA_ESPERA]: atual });
 }
 
 /** Evidência do envio para a candidatura: data, hora, como saiu e onde conferir. */

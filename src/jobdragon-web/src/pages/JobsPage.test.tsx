@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,6 +11,7 @@ const api = vi.hoisted(() => ({
   setFavorite: vi.fn(),
   similarJobs: vi.fn(),
   createJob: vi.fn(),
+  hideJobs: vi.fn(),
 }));
 vi.mock("../api/endpoints", () => ({ api }));
 
@@ -49,6 +50,7 @@ const renderPage = () =>
 
 beforeEach(() => {
   Object.values(api).forEach((mock) => mock.mockReset());
+  window.localStorage.clear();
 });
 
 describe("favoritas e vagas parecidas (#110)", () => {
@@ -111,5 +113,50 @@ describe("favoritas e vagas parecidas (#110)", () => {
         favorite: true,
       }),
     );
+  });
+});
+
+describe("tirar vagas da lista (X e seleção em lote)", () => {
+  it("o X tira uma vaga, a seleção tira várias de uma vez, e nada é apagado", async () => {
+    api.jobs.mockResolvedValue(page([summary("j1", "Dev Um"), summary("j2", "Dev Dois"), summary("j3", "Dev Três")]));
+    api.similarJobs.mockResolvedValue({ data: [] });
+    api.hideJobs.mockResolvedValue({ data: { count: 1 } });
+    const user = userEvent.setup({ delay: null });
+    renderPage();
+
+    await user.click(await screen.findByRole("button", { name: "Tirar Dev Um da lista" }));
+    await waitFor(() => expect(api.hideJobs).toHaveBeenLastCalledWith(["j1"]));
+
+    api.hideJobs.mockResolvedValue({ data: { count: 2 } });
+    await user.click(screen.getByRole("checkbox", { name: "Selecionar Dev Dois" }));
+    await user.click(screen.getByRole("checkbox", { name: "Selecionar Dev Três" }));
+    await user.click(screen.getByRole("button", { name: "Tirar da lista as selecionadas (2)" }));
+    await waitFor(() => expect(api.hideJobs).toHaveBeenLastCalledWith(["j2", "j3"]));
+    expect(await screen.findByText(/2 vaga\(s\) tirada\(s\) da lista/)).toBeTruthy();
+  });
+});
+
+describe("semelhança mínima guardada", () => {
+  it("o percentual escolhido continua marcado depois de sair e voltar à página", async () => {
+    api.jobs.mockResolvedValue(page([summary("j1", "Dev")]));
+    api.similarJobs.mockResolvedValue({ data: [] });
+    const primeira = renderPage();
+    const slider = await screen.findByRole("slider", { name: /Semelhança mínima/ });
+    fireEvent.change(slider, { target: { value: "45" } });
+    expect(await screen.findByText("Semelhança mínima: 45")).toBeTruthy();
+    expect(window.localStorage.getItem("jobdragon.semelhancaMinima")).toBe("45");
+    primeira.unmount();
+
+    renderPage();
+    expect(await screen.findByText("Semelhança mínima: 45")).toBeTruthy();
+    await waitFor(() => expect(api.similarJobs).toHaveBeenLastCalledWith({ basis: "FAVORITES", minScore: 45, limit: 10 }));
+  });
+
+  it("valor guardado inválido volta ao padrão de 30", async () => {
+    window.localStorage.setItem("jobdragon.semelhancaMinima", "lixo");
+    api.jobs.mockResolvedValue(page([summary("j1", "Dev")]));
+    api.similarJobs.mockResolvedValue({ data: [] });
+    renderPage();
+    expect(await screen.findByText("Semelhança mínima: 30")).toBeTruthy();
   });
 });

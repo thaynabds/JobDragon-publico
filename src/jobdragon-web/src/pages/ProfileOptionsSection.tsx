@@ -188,6 +188,8 @@ export const ProfileOptionsSection = memo(function ProfileOptionsSection({ value
             {number("salaryMin", "options.salaryMin")}
             {number("salaryMax", "options.salaryMax")}
             {number("salaryConsiderFrom", "options.salaryFrom")}
+            {number("minimoJuniorMensal", "options.minimoJunior")}
+            {number("minimoPlenoMensal", "options.minimoPleno")}
           </>
         ))}
         {group("options.personal", (

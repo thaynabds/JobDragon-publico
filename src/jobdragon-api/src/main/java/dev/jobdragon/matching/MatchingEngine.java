@@ -15,6 +15,7 @@ import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
 
 import dev.jobdragon.common.domain.LanguageLevel;
+import dev.jobdragon.common.domain.Seniority;
 import dev.jobdragon.common.domain.WorkMode;
 import dev.jobdragon.common.text.SkillNormalizer;
 import dev.jobdragon.common.text.TextNormalizer;
@@ -228,6 +229,12 @@ public class MatchingEngine {
 
     private static void checkSeniority(ProfileSnapshot profile, JobSnapshot job, List<Blocker> blockers, List<String> warnings) {
         if (job.seniority() == null || profile.seniority() == null) {
+            return;
+        }
+        // Vaga sênior só para perfil sênior, mesmo com diferença de um nível (ex.: pleno para sênior).
+        if (Seniority.SENIOR.gapTo(job.seniority()) >= 0 && Seniority.SENIOR.gapTo(profile.seniority()) < 0) {
+            blockers.add(new Blocker("SENIORITY", "A vaga é " + job.seniority() + " e o perfil é " + profile.seniority()
+                    + ": vaga sênior exige perfil sênior"));
             return;
         }
         int gap = profile.seniority().gapTo(job.seniority());

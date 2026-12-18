@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
 import { api } from "../api/endpoints";
@@ -7,11 +7,33 @@ import { Badge, Card, Field, Loading, Notice } from "../components/ui";
 import { useI18n } from "../i18n/I18nContext";
 import { useAsync } from "../utils/useAsync";
 
+const CHAVE_SEMELHANCA = "jobdragon.semelhancaMinima";
+const SEMELHANCA_PADRAO = 30;
+
+/** Último percentual escolhido neste navegador; sem valor válido, o padrão. */
+function semelhancaSalva(): number {
+  try {
+    const bruto = window.localStorage.getItem(CHAVE_SEMELHANCA);
+    const valor = bruto === null ? NaN : Number(bruto);
+    return Number.isInteger(valor) && valor >= 0 && valor <= 100 ? valor : SEMELHANCA_PADRAO;
+  } catch {
+    return SEMELHANCA_PADRAO;
+  }
+}
+
 /** Vagas parecidas com as favoritas ou com as últimas candidaturas enviadas (issue #110). */
 export function SimilarJobsCard({ refreshKey }: { refreshKey: number }) {
   const { t, errorMessage } = useI18n();
   const [basis, setBasis] = useState<SimilarBasis>("FAVORITES");
-  const [minScore, setMinScore] = useState(30);
+  const [minScore, setMinScore] = useState(semelhancaSalva);
+  // Salva a cada mudança: o percentual fica marcado ao sair da página e voltar.
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(CHAVE_SEMELHANCA, String(minScore));
+    } catch {
+      // Navegador sem armazenamento: o valor vale só nesta tela.
+    }
+  }, [minScore]);
   const similar = useAsync(() => api.similarJobs({ basis, minScore, limit: 10 }).then((r) => r.data), [basis, minScore, refreshKey]);
 
   return (

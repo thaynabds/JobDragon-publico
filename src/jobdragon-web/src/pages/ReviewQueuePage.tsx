@@ -65,6 +65,32 @@ export function ReviewQueuePage() {
     }
   };
   const discard = (ids: string[]) => void decide(ids, "CLOSED", t("review.discardedReason"));
+  /** Descarta a fila inteira, não só a página visível (mesmo laço do "Aprovar todas", de 100 em 100). */
+  const discardAll = async () => {
+    if (!window.confirm(t("review.discardAllConfirm", { count: queue.data?.totalElements ?? items.length }))) return;
+    setNotice(null);
+    setBusy(true);
+    let updated = 0;
+    let failed = 0;
+    try {
+      for (let guard = 0; guard < 50; guard++) {
+        const { data } = await api.applications({ state: "RECOMMENDED", size: 100 });
+        const ids = data.content.map((a) => a.id);
+        if (ids.length === 0) break;
+        const { data: r } = await api.batchTransition({ ids, toState: "CLOSED", evidence: t("review.discardedReason") });
+        updated += r.updated;
+        failed += r.failed.length;
+        if (r.updated === 0) break;
+      }
+      setNotice({ tone: failed > 0 ? "error" : "success", text: t("board.batchDone", { updated, failed }) });
+      setSelected(new Set());
+      queue.reload();
+    } catch (err) {
+      setNotice({ tone: "error", text: errorMessage(err) });
+    } finally {
+      setBusy(false);
+    }
+  };
   const items = queue.data?.content ?? [];
 
   return (
@@ -94,6 +120,9 @@ export function ReviewQueuePage() {
           </label>
           <Button variant="primary" disabled={busy} onClick={() => void approveAll()}>
             {t("review.approveAll", { count: queue.data?.totalElements ?? items.length })}
+          </Button>
+          <Button disabled={busy} onClick={() => void discardAll()}>
+            {t("review.discardAll", { count: queue.data?.totalElements ?? items.length })}
           </Button>
         </div>
       )}

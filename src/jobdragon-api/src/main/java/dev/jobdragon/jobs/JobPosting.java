@@ -12,6 +12,7 @@ import org.hibernate.type.SqlTypes;
 
 import dev.jobdragon.common.domain.Seniority;
 import dev.jobdragon.common.domain.WorkMode;
+import dev.jobdragon.common.text.WorkModeText;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -118,6 +119,10 @@ public class JobPosting extends AssignedIdEntity {
     @Column(name = "watched_source_id")
     private UUID watchedSourceId;
 
+    /** Quando a vaga foi tirada da lista. Não apaga a vaga: candidaturas e histórico continuam ligados a ela. */
+    @Column(name = "oculta_em")
+    private Instant hiddenAt;
+
     protected JobPosting() {
     }
 
@@ -140,7 +145,9 @@ public class JobPosting extends AssignedIdEntity {
         this.titleNorm = data.titleNorm();
         this.location = data.location();
         this.country = data.country();
-        this.workMode = data.workMode();
+        // Sem modalidade informada pela fonte, lê o título, a localização e a descrição (só quando há um sinal claro).
+        this.workMode = data.workMode() != null ? data.workMode()
+                : WorkModeText.infer(data.title(), data.location(), data.description());
         this.seniority = data.seniority();
         this.description = data.description();
         this.salaryMin = data.salaryMin();
@@ -259,6 +266,16 @@ public class JobPosting extends AssignedIdEntity {
 
     void markFavorite(boolean value) {
         this.favorite = value;
+    }
+
+    void hide(Instant now) {
+        if (this.hiddenAt == null) {
+            this.hiddenAt = now;
+        }
+    }
+
+    public boolean isHidden() {
+        return hiddenAt != null;
     }
 
     public UUID getWatchedSourceId() {

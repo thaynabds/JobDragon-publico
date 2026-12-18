@@ -48,6 +48,12 @@ class JobController {
         return jobs.setFavorite(currentUser.id(), id, request.favorite());
     }
 
+    /** Tira vagas da lista da conta (não apaga nada). */
+    @PostMapping("/ocultar")
+    JobDtos.HiddenResponse hide(@Valid @RequestBody JobDtos.HideRequest request) {
+        return new JobDtos.HiddenResponse(jobs.hide(currentUser.id(), request.ids()));
+    }
+
     @GetMapping("/{id}")
     JobResponse get(@PathVariable UUID id) {
         return jobs.get(currentUser.id(), id);

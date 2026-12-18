@@ -889,6 +889,8 @@ export interface ProfileOptions {
   salaryMin?: number | null;
   salaryMax?: number | null;
   salaryConsiderFrom?: number | null;
+  minimoJuniorMensal?: number | null;
+  minimoPlenoMensal?: number | null;
   transportAid?: boolean | null;
   practicalExperience?: boolean | null;
   workload?: string | null;

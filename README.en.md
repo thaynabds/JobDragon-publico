@@ -8,17 +8,17 @@
 
 > Language: [Português](README.md) | **English** | [Español](README.es.md)
 
-[![Version](https://img.shields.io/badge/version-1.5.3-7c3aed)](https://github.com/thaynabds/JobDragonQuest-publico/releases/tag/v1.5.3)
+[![Version](https://img.shields.io/badge/version-1.6.0-7c3aed)](https://github.com/thaynabds/JobDragonQuest-publico/releases/tag/v1.6.0)
 [![License](https://img.shields.io/badge/license-all%20rights%20reserved-6b7280)](#license)
 [![CI](https://github.com/thaynabds/JobDragonQuest-publico/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/thaynabds/JobDragonQuest-publico/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/tests-523%20passing-16a34a)](#quality-and-security)
+[![Tests](https://img.shields.io/badge/tests-559%20passing-16a34a)](#quality-and-security)
 [![Java](https://img.shields.io/badge/Java-21-ea580c)](src/jobdragon-api)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-16a34a)](src/jobdragon-api)
 [![React](https://img.shields.io/badge/React-19-0891b2)](src/jobdragon-web)
 
 **A job search platform live at [jobdragon.works](https://jobdragon.works): it finds jobs, shows how well they match and applies for you, in Brazil and abroad.**
 
-**Author:** [Thayná Batista da Silva](https://github.com/thaynabds) · **Repository:** [public](https://github.com/thaynabds/JobDragonQuest-publico) · **Version:** 1.5.3
+**Author:** [Thayná Batista da Silva](https://github.com/thaynabds) · **Repository:** [public](https://github.com/thaynabds/JobDragonQuest-publico) · **Version:** 1.6.0
 
 ## Use it now
 
@@ -38,7 +38,7 @@ Job Dragon brings it all into one explainable hub:
 
 ## Features
 
-### Implemented (v1.5.3)
+### Implemented (v1.6.0)
 
 | Area | What it does |
 |---|---|
@@ -52,13 +52,13 @@ Job Dragon brings it all into one explainable hub:
 | Documents and currencies | Reads PDF, Word, ODT, Excel, ODS, CSV, Markdown and photos, splits the résumé into items to review; résumé and letter in the job language; currency converter |
 | Profiles | Several independent, complete profiles: headline, summary, current title, city, state and country, countries where you can work and visa sponsorship, availability (date, notice period, travel, relocation), employment types (full-time, contractor, internship, trainee, apprenticeship and others), work modes, expected and current salary by period and currency, professional links, keywords and companies to avoid, industries, **seniority from apprentice to executive** (13 levels), **skills with level and time in years, months and days**, **languages typed by full name** (including sign languages) with CEFR level, detailed history (experience, education with degree and status, courses with hours, certifications with credential and expiration, projects, volunteering, awards and publications), a default cover letter and ready answers for application forms. Sensitive data (disability) only if you want |
 | Watched sources | Create and edit **in bulk**, each source linked to **one or more profiles**. **Automatic collection** through the public APIs of Greenhouse, Lever, SmartRecruiters and Ashby, with a background scheduler, backoff after failures, history and one collection at a time. **Reminders** for LinkedIn, Instagram, Facebook, Gupy and other platforms that do not allow automated collection |
-| Jobs | Manual entry or collection, deduplicated by canonical URL and by company, title and location. Technologies mentioned in the description become requirements Favorites and a search for similar jobs (to favorites or to your latest applications), with an adjustable similarity score and explanation. Add a job from its link (reads the page structured data, protected against internal network access) and import your history from CSV without duplicates. |
+| Jobs | Manual entry or collection, deduplicated by canonical URL and by company, title and location. Technologies mentioned in the description become requirements Favorites and a search for similar jobs (to favorites or to your latest applications), with an adjustable similarity score (saved in this browser) and explanation. Remove jobs from the list with × or in bulk; nothing is deleted. Add a job from its link (reads the page structured data, protected against internal network access) and import your history from CSV without duplicates. |
 | Match | 0–100 score with the reason for each requirement. Eliminatory blockers kept apart from the score: work mode, city, language, seniority and the profile filters (excluded companies and keywords, required keywords, contract type, work country, minimum salary). Automatic collection already drops what is outside the preferences. APPLY only when every mandatory requirement is met. Automatic choice of the best profile On each job: "Analyze questions and answers" (answers taken from the profile, missing data flagged, nothing made up) and "Review application before sending". |
 | Applications | A hub for applications from any origin, with 19 stages. Every change records source, evidence and confidence. Uncertainty becomes a suggestion. Silence never becomes a rejection. No duplicates Select several on the board to change their stage or discard them at once. Recruiter and hiring manager contacts on each application: logging a conversation moves it to Recruiter contact. Each profile chooses what happens to a matching job: just keep it, send it to the review queue (approve or discard, one by one or in bulk) or prepare it right away. Nothing is sent on its own. |
 | Notifications | **Dashboard pop-ups** (high priority stays until closed), **system notifications** and **sound**, a bell with counter and history, and a settings screen. The API creates notifications for stage changes made by email, agent or system, required actions, technical tests, interview and deadline reminders with configurable lead time, suggestions, failing or due sources, stale applications and new jobs per source (with a minimum score). Settings per stage, type and source (on, pop-up, system, sound), quiet hours in the account time zone, snooze and mark as read, never repeating a notification |
 | Access tokens | Personal tokens for integrations (MCP server, Congo plugin): shown only once, stored only as a hash, valid for 1 to 365 days, at most 10 active, revocable at any time. A token cannot create or revoke other tokens |
 | Accessibility | Accessibility center (draggable ♿ button or Alt+A) with the Congo Grey Parrot themes (light, dark, high contrast, Kuro, PinkVoid, RedVoid, YellowVoid), the Congo color filters (invert, smart invert, protanopia, deuteranopia, tritanopia and monochrome, using the Android Daltonizer matrices) and the a11y-widget features: text size from 80% to 140%, a dyslexia-friendly font served by the dashboard itself, line height, spacing, highlighted links and headings, paused animations and videos, big cursor, keyboard focus, reading guide, read aloud, hidden images, contrast and saturation. Skip link and support for the system "reduce motion" setting Preferences are saved to the account and come back after logging in on another browser. |
-| MCP server | MCP server (stdio) so an AI (Claude, Cursor and others) can use Job Dragon: summary, to-dos, notifications, profiles, jobs, match, applications and watched sources, in 30 tools. No data deletion; stage changes come in as an agent and, with low confidence, become suggestions for you to confirm. It only talks to the local API (or explicitly allowed HTTPS), with a personal token that never shows up in responses |
+| MCP server | MCP server (stdio) so an AI (Claude, Cursor and others) can use Job Dragon: summary, to-dos, notifications, profiles, jobs, match, applications and watched sources, in 45 tools, including batch review of the automatic application queue (`jobdragon_fila_lote`, read-only). No data deletion; stage changes come in as an agent and, with low confidence, become suggestions for you to confirm. It only talks to the local API (or explicitly allowed HTTPS), with a personal token that never shows up in responses |
 | Congo Grey Parrot | Plugin for the [Congo Grey Parrot](https://github.com/thaynabds/CongoGreyParrot) Discord bot: Job Dragon notifications by direct message, even with the dashboard closed, plus `/jobdragon resumo`, `/jobdragon avisos` and `/jobdragon pendencias`, used only in the private chat with the bot and answered only to you. Install with `scripts/conectar-congo.sh`, then `/funcoes ativar jobdragon` on Discord. Completely free |
 | Web dashboard | Overview, to-do center with direct actions, filtered Kanban, detail with history, profiles, sources and jobs, in Portuguese, English and Spanish, with the browser language detected on first visit. New languages are created automatically by `scripts/novo-idioma.mjs` |
 | Operations | One command starts database, API and dashboard, on 127.0.0.1 only. Smoke and real collection tests. CI on GitHub Actions |
@@ -150,7 +150,7 @@ Issues and PRs live in the main repository, which is private; the public mirror 
 
 ## Quality and security
 
-- **523 automated tests**: 315 in the API (unit and full-application integration tests), 155 in the dashboard, 28 in the MCP server, 12 in the Congo plugin and 13 in the browser extension. Plus an end-to-end browser test (Playwright) in CI and checks against the real running system: 26 smoke-test checks, 24 for notifications, 15 for an AI using Job Dragon through MCP, 29 for installation, and the real collection test.
+- **559 automated tests**: 331 in the API (unit and full-application integration tests), 159 in the dashboard, 42 in the MCP server, 12 in the Congo plugin and 15 in the browser extension. Plus an end-to-end browser test (Playwright) in CI and checks against the real running system: 26 smoke-test checks, 24 for notifications, 15 for an AI using Job Dragon through MCP, 29 for installation, and the real collection test.
 - **Coverage:** the build fails below 80% line coverage in critical modules. Overall API coverage is 91.9% (lines) today. The p95 of the main reads is at most 103 ms (target: 300 ms).
 - **CI on every push and PR:** tests for all five parts, dashboard lint, commit message checks and dependency scanning. Each run shows the test totals in its summary, and the test and coverage reports are kept as artifacts for 30 days.
 - **Security** ([details](docs/seguranca.md)):

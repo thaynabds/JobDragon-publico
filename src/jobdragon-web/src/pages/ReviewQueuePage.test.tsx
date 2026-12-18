@@ -56,6 +56,22 @@ describe("fila de revisão (#112)", () => {
     );
   });
 
+  it("descarta a fila inteira, não só a página visível", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    api.applications.mockResolvedValue({
+      data: { content: [item("a1", "Dev A"), item("a2", "Dev B")], page: 0, size: 100, totalElements: 2, totalPages: 1 },
+    });
+    api.batchTransition.mockResolvedValue({ data: { updated: 2, failed: [] } });
+    const user = userEvent.setup({ delay: null });
+    renderPage();
+
+    await user.click(await screen.findByRole("button", { name: "Descartar todas (2)" }));
+    await waitFor(() =>
+      expect(api.batchTransition).toHaveBeenCalledWith({ ids: ["a1", "a2"], toState: "CLOSED", evidence: "Descartada na fila de revisão" }),
+    );
+    vi.restoreAllMocks();
+  });
+
   it("mostra a fila vazia", async () => {
     api.applications.mockResolvedValue({ data: { content: [], page: 0, size: 100, totalElements: 0, totalPages: 0 } });
     renderPage();

@@ -8,17 +8,17 @@
 
 > Idioma: **Português** | [English](README.en.md) | [Español](README.es.md)
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.5.3-7c3aed)](https://github.com/thaynabds/JobDragonQuest-publico/releases/tag/v1.5.3)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.6.0-7c3aed)](https://github.com/thaynabds/JobDragonQuest-publico/releases/tag/v1.6.0)
 [![Licença](https://img.shields.io/badge/licen%C3%A7a-todos%20os%20direitos%20reservados-6b7280)](#licença)
 [![CI](https://github.com/thaynabds/JobDragonQuest-publico/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/thaynabds/JobDragonQuest-publico/actions/workflows/ci.yml)
-[![Testes](https://img.shields.io/badge/testes-523%20passando%20(API%20315%20%2B%20painel%20150%20%2B%20MCP%2028%20%2B%20Congo%2012%20%2B%20extens%C3%A3o%2013)-16a34a)](#qualidade-e-segurança)
+[![Testes](https://img.shields.io/badge/testes-559%20passando%20(API%20326%20%2B%20painel%20159%20%2B%20MCP%2042%20%2B%20Congo%2012%20%2B%20extens%C3%A3o%2014)-16a34a)](#qualidade-e-segurança)
 [![Java](https://img.shields.io/badge/Java-21-ea580c)](src/jobdragon-api)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-16a34a)](src/jobdragon-api)
 [![React](https://img.shields.io/badge/React-19-0891b2)](src/jobdragon-web)
 
 **Plataforma de busca de emprego no ar em [jobdragon.works](https://jobdragon.works): encontra vagas, mostra a compatibilidade e se candidata por você, no Brasil e no exterior.**
 
-**Autora:** [Thayná Batista da Silva](https://github.com/thaynabds) · **Repositório:** [público](https://github.com/thaynabds/JobDragonQuest-publico) · **Versão:** 1.5.3
+**Autora:** [Thayná Batista da Silva](https://github.com/thaynabds) · **Repositório:** [público](https://github.com/thaynabds/JobDragonQuest-publico) · **Versão:** 1.6.0
 
 ## Usar agora
 
@@ -38,7 +38,7 @@ O Job Dragon junta tudo numa central única e explicável:
 
 ## Funcionalidades
 
-### Implementado (v1.5.3)
+### Implementado (v1.6.0)
 
 | Área | O que faz |
 |---|---|
@@ -52,13 +52,13 @@ O Job Dragon junta tudo numa central única e explicável:
 | Documentos e moedas | Lê PDF, Word, ODT, Excel, ODS, CSV, Markdown e fotos, separa o currículo em itens para conferir; currículo e carta no idioma da vaga; conversor de moedas |
 | Perfis | Vários perfis independentes e completos: título profissional, resumo, cargo atual, cidade, estado e país, países onde pode trabalhar e necessidade de visto, disponibilidade (data, aviso prévio, viagens, mudança de cidade), tipos de contrato (CLT, PJ, estágio, trainee, aprendiz e outros), modalidades, pretensão e salário atual por período e moeda, links profissionais, palavras e empresas a evitar, setores, **senioridade de jovem aprendiz a executivo** (13 níveis), **competências com nível e tempo em anos, meses e dias**, **idiomas digitados por extenso** (inclusive Libras) com nível CEFR, histórico detalhado (experiência, formação com grau e situação, cursos com carga horária, certificações com credencial e validade, projetos, voluntariado, prêmios e publicações), carta de apresentação padrão e respostas prontas para formulários. Dado sensível (PcD) só se você quiser |
 | Fontes vigiadas | Cadastro e edição **em lote**, cada fonte ligada a **um ou mais perfis**. **Coleta automática** pelas APIs públicas do Greenhouse, Lever, SmartRecruiters e Ashby, com agendador em segundo plano, recuo após falhas, histórico e uma coleta por vez. **Lembretes** para LinkedIn, Instagram, Facebook, Gupy e outras plataformas que não permitem coleta automática |
-| Vagas | Cadastro manual ou por coleta, com deduplicação por URL canônica e por empresa, cargo e local. Tecnologias citadas na descrição viram requisitos Favoritas e busca por vagas parecidas (com as favoritas ou com as últimas candidaturas), com nota de semelhança ajustável e explicação. Cadastro pelo link da vaga (lê os dados estruturados da página, com proteção contra acesso à rede interna) e importação do histórico por CSV sem duplicar. |
+| Vagas | Cadastro manual ou por coleta, com deduplicação por URL canônica e por empresa, cargo e local. Tecnologias citadas na descrição viram requisitos Favoritas e busca por vagas parecidas (com as favoritas ou com as últimas candidaturas), com nota de semelhança ajustável (guardada neste navegador) e explicação. Tire vagas da lista com × ou em lote; nada é apagado. Cadastro pelo link da vaga (lê os dados estruturados da página, com proteção contra acesso à rede interna) e importação do histórico por CSV sem duplicar. |
 | Compatibilidade | Nota de 0 a 100 com o motivo de cada requisito. Impedimentos eliminatórios separados da nota: modalidade, cidade, idioma, senioridade e os filtros do perfil (empresas e palavras excluídas, palavras obrigatórias, tipo de contrato, país de trabalho, salário mínimo). A coleta automática já descarta o que está fora das preferências. APPLY só com todos os obrigatórios atendidos. Escolha automática do melhor perfil Na vaga: "Analisar perguntas e respostas" (respostas tiradas do perfil, com o que falta marcado, sem inventar) e "Revisar candidatura antes de enviar". |
 | Candidaturas | Central de candidaturas de qualquer origem, com 19 etapas. Cada mudança tem origem, evidência e confiança. Dúvida vira sugestão. Silêncio nunca vira reprovação. Sem duplicatas Seleção de várias no quadro para mudar a etapa ou descartar de uma vez. Contatos de recrutadores e gestores em cada candidatura: registrar uma conversa leva a candidatura para Contato com recrutador. Cada perfil escolhe o que fazer com vaga compatível: só guardar, mandar para a fila de revisão (aprovar ou descartar, uma a uma ou em lote) ou já deixar preparada. Nada é enviado sozinho. |
 | Avisos | **Pop-up no painel** (prioridade alta fica até fechar), **notificação do sistema** e **som**, sino com contador e histórico, e tela de configuração. Avisos gerados pela API para mudanças de etapa feitas por e-mail, agente ou sistema, ações exigidas, testes técnicos, lembretes de entrevista e prazo com antecedência configurável, sugestões, fontes com falha ou a conferir, candidaturas sem atualização e vagas novas por fonte (com nota mínima). Configuração por etapa, por tipo e por fonte (ligado, pop-up, sistema, som), horário de silêncio no fuso da conta, adiar e marcar como lido, sem repetir aviso |
 | Tokens de acesso | Tokens pessoais para integrações (servidor MCP, plugin do Congo): mostrados uma única vez, guardados só como hash, com validade de 1 a 365 dias, no máximo 10 ativos e revogação na hora. Um token não cria nem revoga outros tokens |
 | Acessibilidade | Central de acessibilidade (botão ♿ arrastável ou Alt+A) com os temas do Congo Grey Parrot (claro, escuro, alto contraste, Kuro, PinkVoid, RedVoid, YellowVoid), os filtros de cor do Congo (inverter, inversão inteligente, protanopia, deuteranopia, tritanopia e monocromia, com as matrizes do Daltonizer do Android) e os recursos do a11y-widget: tamanho do texto de 80% a 140%, fonte para dislexia hospedada no próprio painel, altura de linha, espaçamento, destacar links e títulos, pausar animações e vídeos, cursor grande, foco de teclado, guia de leitura, leitura em voz alta, ocultar imagens, contraste e saturação. Link para pular a navegação e respeito a "reduzir movimento" do sistema As preferências ficam salvas na conta e voltam depois do login em outro navegador. |
-| Servidor MCP | Servidor MCP (stdio) para uma IA (Claude, Cursor e outros) usar o Job Dragon: resumo, pendências, avisos, perfis, vagas, compatibilidade, candidaturas e fontes vigiadas, em 30 ferramentas. Sem exclusão de dados; mudanças de etapa entram como agente e, com confiança baixa, viram sugestão para você confirmar. Só fala com a API local (ou HTTPS liberado), com token pessoal que nunca aparece nas respostas |
+| Servidor MCP | Servidor MCP (stdio) para uma IA (Claude, Cursor e outros) usar o Job Dragon: resumo, pendências, avisos, perfis, vagas, compatibilidade, candidaturas e fontes vigiadas, em 45 ferramentas, incluindo a revisão em lote da fila de candidatura automática (`jobdragon_fila_lote`, só leitura). Sem exclusão de dados; mudanças de etapa entram como agente e, com confiança baixa, viram sugestão para você confirmar. Só fala com a API local (ou HTTPS liberado), com token pessoal que nunca aparece nas respostas |
 | Congo Grey Parrot | Plugin para o bot de Discord do [Congo Grey Parrot](https://github.com/thaynabds/CongoGreyParrot): avisos do Job Dragon por mensagem direta, mesmo com o painel fechado, e `/jobdragon resumo`, `/jobdragon avisos` e `/jobdragon pendencias`, usados só na conversa privada com o bot e respondidos só para você. Instalação com `scripts/conectar-congo.sh`; depois `/funcoes ativar jobdragon` no Discord. Tudo gratuito |
 | Painel web | Visão geral, central de pendências com ação direta, Kanban com filtros, detalhe com histórico, perfis, fontes e vagas, em português, inglês e espanhol, com o idioma do navegador detectado no primeiro acesso. Idiomas novos são criados automaticamente por `scripts/novo-idioma.mjs` |
 | Operação | Um comando sobe banco, API e painel, só em 127.0.0.1. Testes de fumaça e de coleta real. CI no GitHub Actions |
@@ -150,7 +150,7 @@ As issues e os PRs ficam no repositório principal, que é privado; o espelho p�
 
 ## Qualidade e segurança
 
-- **523 testes automatizados**: 315 na API (unitários e de integração com a aplicação completa), 155 no painel, 28 no servidor MCP, 12 no plugin do Congo e 13 na extensão do navegador. Mais um teste ponta a ponta no navegador (Playwright) no CI e verificações contra o sistema rodando de verdade: 26 do teste de fumaça, 24 dos avisos, 15 de uma IA usando o Job Dragon pelo MCP, 29 da instalação e a coleta real.
+- **559 testes automatizados**: 331 na API (unitários e de integração com a aplicação completa), 159 no painel, 42 no servidor MCP, 12 no plugin do Congo e 15 na extensão do navegador. Mais um teste ponta a ponta no navegador (Playwright) no CI e verificações contra o sistema rodando de verdade: 26 do teste de fumaça, 24 dos avisos, 15 de uma IA usando o Job Dragon pelo MCP, 29 da instalação e a coleta real.
 - **Cobertura:** o build falha abaixo de 80% de linhas nos módulos críticos. Hoje a cobertura geral da API é de 91,9% (linhas). O p95 das leituras principais é de no máximo 103 ms (meta de 300 ms).
 - **CI em cada push e PR:** testes das cinco partes, lint do painel, checagem das mensagens de commit e análise de dependências. O total de testes de cada execução aparece no resumo do CI, e os relatórios de teste e cobertura ficam como artefato por 30 dias.
 - **Segurança** ([detalhes](docs/seguranca.md)):
