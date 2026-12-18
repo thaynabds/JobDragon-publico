@@ -8,7 +8,7 @@
 
 > Idioma: [Português](README.md) | [English](README.en.md) | **Español**
 
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.6.0-7c3aed)](https://github.com/thaynabds/JobDragonQuest-publico/releases/tag/v1.6.0)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.6.1-7c3aed)](https://github.com/thaynabds/JobDragonQuest-publico/releases/tag/v1.6.1)
 [![Licencia](https://img.shields.io/badge/licencia-todos%20los%20derechos%20reservados-6b7280)](#licencia)
 [![CI](https://github.com/thaynabds/JobDragonQuest-publico/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/thaynabds/JobDragonQuest-publico/actions/workflows/ci.yml)
 [![Pruebas](https://img.shields.io/badge/pruebas-559%20aprobadas-16a34a)](#calidad-y-seguridad)
@@ -18,7 +18,7 @@
 
 **Plataforma de búsqueda de empleo en línea en [jobdragon.works](https://jobdragon.works): encuentra vacantes, muestra la compatibilidad y se postula por ti, en Brasil y en el exterior.**
 
-**Autora:** [Thayná Batista da Silva](https://github.com/thaynabds) · **Repositorio:** [público](https://github.com/thaynabds/JobDragonQuest-publico) · **Versión:** 1.6.0
+**Autora:** [Thayná Batista da Silva](https://github.com/thaynabds) · **Repositorio:** [público](https://github.com/thaynabds/JobDragonQuest-publico) · **Versión:** 1.6.1
 
 ## Usar ahora
 

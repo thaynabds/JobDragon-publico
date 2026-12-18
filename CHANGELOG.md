@@ -6,6 +6,11 @@ repositório principal; a lista completa está em [docs/historico-issues-prs.md]
 
 ## [Não lançado]
 
+## [1.6.1] - 2026-12-17
+
+### Corrigido
+- Deploy: `scripts/servidor/publicar.sh` podia publicar um JAR de build antigo que ficou em `target/` (ex.: 1.5.3 antes da 1.6.0). Agora os JARs antigos são apagados antes do build, e o script para se o JAR novo não existir. Teste em `scripts/servidor/teste-selecao-jar.sh` (#416).
+
 ## [1.6.0] - 2026-12-17
 
 ### Adicionado
@@ -428,7 +433,8 @@ Versão marcada sem mudanças de código em relação à 1.0.1.
 - Núcleo da API: contas, perfis, vagas, compatibilidade, candidaturas de qualquer origem, Kanban, pendências e auditoria,
   rodando no PostgreSQL local.
 
-[Não lançado]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v1.6.0...develop
+[Não lançado]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v1.6.1...develop
+[1.6.1]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v1.5.3...v1.6.0
 [0.6.2]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.6.0...v0.6.1
