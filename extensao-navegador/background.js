@@ -2,7 +2,9 @@
 // página termina de carregar, a extensão preenche o formulário com o perfil e, com o envio automático ligado na conta,
 // clica em enviar e registra. Sem o automático (ou com CAPTCHA, campo sensível vazio ou mais de um botão), ela só
 // preenche e avisa: a pessoa revisa e envia. O que a pessoa digitar nos campos que ficaram vazios vira resposta pronta.
-import { chamar, decidirPreenchimento, evidenciaDeEnvio, lerConfig, PADROES_SENSIVEIS, paginaValida, podeEnviar } from "./comum.js";
+import {
+  apagarEspera, chamar, decidirPreenchimento, evidenciaDeEnvio, guardarEspera, lerConfig, lerEspera, PADROES_SENSIVEIS, paginaValida, podeEnviar,
+} from "./comum.js";
 import {
   aplicarPreenchimento, clicarBotaoEnviar, detectarCaptcha, lerCamposDaPagina, lerRespostasDigitadas, marcarBotaoEnviar,
   marcarVaziosEAvisar, vigiarEnvioManual,
@@ -10,8 +12,7 @@ import {
 
 const MARCA = "#jobdragon-candidatar";
 const padroes = PADROES_SENSIVEIS.map((padrao) => padrao.source);
-// Abas em que a extensão preencheu e espera a pessoa enviar: aba -> endereço da vaga (sem a marca).
-const esperando = new Map();
+const sessao = chrome.storage.session;
 
 const rodar = (tabId, func, args = []) => chrome.scripting.executeScript({ target: { tabId }, func, args }).then(([r]) => r?.result);
 
@@ -40,7 +41,7 @@ async function candidatar(tabId, endereco) {
     } else {
       await rodar(tabId, marcarVaziosEAvisar, [`Job Dragon preencheu ${preenchidos} campo(s) com o perfil "${previa.profileName ?? ""}". Complete o que faltar e envie; as respostas que você digitar ficam salvas para as próximas vagas.`]);
     }
-    esperando.set(tabId, url);
+    await guardarEspera(sessao, tabId, url);
     await rodar(tabId, vigiarEnvioManual);
   } catch (erro) {
     await rodar(tabId, marcarVaziosEAvisar, ["Job Dragon não conseguiu preencher esta página: " + erro.message]).catch(() => {});
@@ -50,10 +51,11 @@ async function candidatar(tabId, endereco) {
 // A pessoa clicou em enviar na página: guarda as respostas digitadas e registra a candidatura como enviada.
 chrome.runtime.onMessage.addListener((mensagem, remetente) => {
   const tabId = remetente.tab?.id;
-  if (mensagem?.tipo !== "jdq-enviado-pela-pessoa" || tabId === undefined || !esperando.has(tabId)) return;
-  const url = esperando.get(tabId);
-  esperando.delete(tabId);
+  if (mensagem?.tipo !== "jdq-enviado-pela-pessoa" || tabId === undefined) return;
   (async () => {
+    const url = (await lerEspera(sessao))[String(tabId)];
+    if (!url) return;
+    await apagarEspera(sessao, tabId);
     const config = await lerConfig(chrome.storage.local);
     const respostas = await rodar(tabId, lerRespostasDigitadas, [padroes]).catch(() => []);
     if (respostas?.length) await chamar(config, "/api/v1/assist/respostas-aprendidas", { url, respostas }).catch(() => {});
@@ -64,4 +66,6 @@ chrome.runtime.onMessage.addListener((mensagem, remetente) => {
 chrome.tabs.onUpdated.addListener((tabId, info, aba) => {
   if (info.status === "complete" && aba.url && aba.url.includes(MARCA)) void candidatar(tabId, aba.url);
 });
-chrome.tabs.onRemoved.addListener((tabId) => esperando.delete(tabId));
+chrome.tabs.onRemoved.addListener((tabId) => {
+  void apagarEspera(sessao, tabId);
+});

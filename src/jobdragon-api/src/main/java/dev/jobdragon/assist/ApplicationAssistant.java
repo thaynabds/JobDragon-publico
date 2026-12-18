@@ -310,7 +310,8 @@ public class ApplicationAssistant {
     }
 
     /**
-     * Pretensão para esta vaga. Se a vaga publica faixa na mesma moeda e período do perfil, a pretensão fica dentro
+     * Pretensão para esta vaga. Vaga júnior ou pleno em reais parte do mínimo mensal que a pessoa definiu para o nível,
+     * no perfil, e não da pretensão única. Se a vaga publica faixa na mesma moeda e período do perfil, a pretensão fica dentro
      * dela: a do perfil se couber, o mínimo se ficar abaixo, o máximo se passar. Sem pretensão no perfil, usa o mínimo
      * da faixa. Sem faixa na vaga, usa a do perfil; se nem ela existe, a mediana das vagas da conta com cargo parecido
      * (só no plano que tem essa faixa; sem o plano, fica em branco).
@@ -323,11 +324,18 @@ public class ApplicationAssistant {
             case MONTHLY -> "MONTH";
             case YEARLY -> "YEAR";
         };
-        boolean mesmaUnidade = Objects.equals(job.salaryCurrency(), p.salaryCurrency()) && Objects.equals(job.salaryPeriod(), unidade);
-        BigDecimal valor = p.salaryExpectation();
-        String moeda = p.salaryCurrency();
-        String per = periodo;
-        if ((job.salaryMin() != null || job.salaryMax() != null) && (p.salaryCurrency() == null || mesmaUnidade)) {
+        // Mínimo mensal do nível da vaga, definido pela pessoa no perfil. Vale só para vaga em reais (ou sem moeda
+        // informada, com país do Brasil ou sem país): em outra moeda ou país, a pretensão do perfil continua valendo.
+        BigDecimal minimoNivel = minimoDoNivel(job, p);
+        boolean usaMinimoNivel = minimoNivel != null && vagaEmReais(job);
+        BigDecimal base = usaMinimoNivel ? minimoNivel : p.salaryExpectation();
+        String baseMoeda = usaMinimoNivel ? "BRL" : p.salaryCurrency();
+        String baseUnidade = usaMinimoNivel ? "MONTH" : unidade;
+        boolean mesmaUnidade = Objects.equals(job.salaryCurrency(), baseMoeda) && Objects.equals(job.salaryPeriod(), baseUnidade);
+        BigDecimal valor = base;
+        String moeda = baseMoeda;
+        String per = usaMinimoNivel ? "MONTHLY" : periodo;
+        if ((job.salaryMin() != null || job.salaryMax() != null) && (baseMoeda == null || mesmaUnidade)) {
             BigDecimal min = job.salaryMin() != null ? job.salaryMin() : job.salaryMax();
             BigDecimal max = job.salaryMax() != null ? job.salaryMax() : job.salaryMin();
             if (valor == null || valor.compareTo(min) < 0) {
@@ -349,6 +357,26 @@ public class ApplicationAssistant {
         }
         return plain(valor) + " " + (moeda == null ? "" : moeda)
                 + (per == null ? "" : " (" + per.toLowerCase(Locale.ROOT) + ")");
+    }
+
+    /** Mínimo mensal em reais que a pessoa definiu para o nível desta vaga (júnior ou pleno); null se não há. */
+    private static BigDecimal minimoDoNivel(JobResponse job, ProfileResponse p) {
+        if (job.seniority() == null || p.options() == null) {
+            return null;
+        }
+        return switch (job.seniority()) {
+            case JUNIOR -> p.options().minimoJuniorMensal();
+            case MID -> p.options().minimoPlenoMensal();
+            default -> null;
+        };
+    }
+
+    /** Vaga em reais: a moeda da vaga é BRL, ou, sem moeda, o país é o Brasil ou não foi informado. */
+    private static boolean vagaEmReais(JobResponse job) {
+        if (job.salaryCurrency() != null) {
+            return "BRL".equals(job.salaryCurrency());
+        }
+        return job.country() == null || "BR".equals(job.country());
     }
 
     /** Mediana de mercado do cargo, só se a conta tem o recurso; sem ele (ou sem vagas comparáveis), null. */

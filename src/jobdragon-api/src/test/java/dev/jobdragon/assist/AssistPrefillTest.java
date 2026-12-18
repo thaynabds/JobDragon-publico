@@ -87,6 +87,68 @@ class AssistPrefillTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.answers[?(@.category == 'salary')].answer").value(hasItem("9000 BRL (monthly)")));
     }
 
+    private void jobWithLevel(String token, String url, String seniority, String extra) throws Exception {
+        postJson(token, "/api/v1/jobs", """
+                {"source":"MANUAL","url":"%s","company":"Nivel SA","title":"Desenvolvedora Java","seniority":"%s",
+                 "workMode":"REMOTE",%s"requirements":[{"kind":"MANDATORY","text":"Java","skill":"Java","minYears":1}]}"""
+                .formatted(url, seniority, extra)).andExpect(status().isCreated());
+    }
+
+    /** Perfil com pretensão única e, opcionalmente, os mínimos mensais por nível (júnior e pleno). */
+    private void profileWithMinimums(String token, String salary, String options) throws Exception {
+        postJson(token, "/api/v1/profiles", """
+                {"name":"Java","seniority":"JUNIOR","salaryExpectation":%s,"salaryCurrency":"BRL","salaryPeriod":"MONTHLY",
+                 "skills":[{"name":"Java","level":3}],"options":{%s}}""".formatted(salary, options));
+    }
+
+    private void assertSalary(String token, String url, String esperado) throws Exception {
+        postJson(token, "/api/v1/assist/prefill", "{\"url\":\"" + url + "\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.answers[?(@.category == 'salary')].answer").value(hasItem(esperado)));
+    }
+
+    @Test
+    void pleno_semFaixa_usaOMinimoMensalDoPerfilParaONivel() throws Exception {
+        String token = newUser();
+        profileWithMinimums(token, "2000", "\"minimoJuniorMensal\":2500,\"minimoPlenoMensal\":3500");
+        jobWithLevel(token, "https://empresa.test/vagas/pleno-sem-faixa", "MID", "");
+        assertSalary(token, "https://empresa.test/vagas/pleno-sem-faixa", "3500 BRL (monthly)");
+    }
+
+    @Test
+    void junior_semFaixa_usaOMinimoDoNivelMesmoComPretensaoMaiorNoPerfil() throws Exception {
+        String token = newUser();
+        profileWithMinimums(token, "12000", "\"minimoJuniorMensal\":2500,\"minimoPlenoMensal\":3500");
+        jobWithLevel(token, "https://empresa.test/vagas/junior-sem-faixa", "JUNIOR", "");
+        assertSalary(token, "https://empresa.test/vagas/junior-sem-faixa", "2500 BRL (monthly)");
+    }
+
+    @Test
+    void pleno_comFaixa_mantemOMinimoDoNivelDentroDaFaixa() throws Exception {
+        String token = newUser();
+        profileWithMinimums(token, "2000", "\"minimoJuniorMensal\":2500,\"minimoPlenoMensal\":3500");
+        jobWithLevel(token, "https://empresa.test/vagas/pleno-faixa", "MID",
+                "\"salaryMin\":4100,\"salaryMax\":5100,\"salaryCurrency\":\"BRL\",\"salaryPeriod\":\"MONTH\",");
+        assertSalary(token, "https://empresa.test/vagas/pleno-faixa", "4100 BRL (monthly)");
+    }
+
+    @Test
+    void semMinimoDefinidoNoPerfil_usaAPretensaoDoPerfil() throws Exception {
+        String token = newUser();
+        profileWithMinimums(token, "12000", "");
+        jobWithLevel(token, "https://empresa.test/vagas/sem-minimo", "JUNIOR", "");
+        assertSalary(token, "https://empresa.test/vagas/sem-minimo", "12000 BRL (monthly)");
+    }
+
+    @Test
+    void vagaEmOutraMoeda_naoUsaOMinimoEmReais() throws Exception {
+        String token = newUser();
+        profileWithMinimums(token, "12000", "\"minimoJuniorMensal\":2500,\"minimoPlenoMensal\":3500");
+        jobWithLevel(token, "https://empresa.test/vagas/cad", "JUNIOR",
+                "\"country\":\"CA\",\"salaryCurrency\":\"CAD\",");
+        assertSalary(token, "https://empresa.test/vagas/cad", "12000 BRL (monthly)");
+    }
+
     @Test
     void extraProfileFieldsAreFilledWhenTheProfileHasThem() throws Exception {
         String token = newUser();

@@ -153,6 +153,28 @@ export function podeEnviar({ campos, captcha, confirmado, automatico = false }) 
   return { ok: true, motivo: null };
 }
 
+const CHAVE_DA_ESPERA = "esperando";
+
+/**
+ * Abas em que a extensão preencheu e espera a pessoa enviar (aba -> endereço da vaga). Fica no armazenamento de
+ * sessão, não na memória: o navegador encerra o service worker enquanto a pessoa revisa, e a lista precisa sobreviver.
+ */
+export async function lerEspera(sessao) {
+  const dados = await sessao.get(CHAVE_DA_ESPERA);
+  return dados[CHAVE_DA_ESPERA] ?? {};
+}
+
+export async function guardarEspera(sessao, aba, url) {
+  const atual = await lerEspera(sessao);
+  await sessao.set({ [CHAVE_DA_ESPERA]: { ...atual, [String(aba)]: url } });
+}
+
+export async function apagarEspera(sessao, aba) {
+  const atual = await lerEspera(sessao);
+  delete atual[String(aba)];
+  await sessao.set({ [CHAVE_DA_ESPERA]: atual });
+}
+
 /** Evidência do envio para a candidatura: data, hora, como saiu e onde conferir. */
 export function evidenciaDeEnvio(url, agora = new Date(), automatico = false) {
   const modo = automatico ? "pelo envio automático que a pessoa deixou ligado" : "com confirmação da pessoa";

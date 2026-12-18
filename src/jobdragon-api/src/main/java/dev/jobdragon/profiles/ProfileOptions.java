@@ -47,6 +47,9 @@ public record ProfileOptions(
         @PositiveOrZero @DecimalMax("9999999999.99") BigDecimal salaryMin,
         @PositiveOrZero @DecimalMax("9999999999.99") BigDecimal salaryMax,
         @PositiveOrZero @DecimalMax("9999999999.99") BigDecimal salaryConsiderFrom,
+        // Mínimo mensal em reais por nível de vaga: a pretensão de cada vaga parte desse mínimo (ver ApplicationAssistant).
+        @PositiveOrZero @DecimalMax("9999999999.99") BigDecimal minimoJuniorMensal,
+        @PositiveOrZero @DecimalMax("9999999999.99") BigDecimal minimoPlenoMensal,
         Boolean transportAid,
         Boolean practicalExperience,
         @Size(max = 40) String workload,

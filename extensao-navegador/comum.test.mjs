@@ -2,7 +2,32 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { apiValida, campoDoPerfil, chamar, decidirPreenchimento, ehSensivel, evidenciaDeEnvio, paginaValida, podeEnviar, tokenValido } from "./comum.js";
+import { apiValida, apagarEspera, campoDoPerfil, chamar, decidirPreenchimento, ehSensivel, evidenciaDeEnvio, guardarEspera, lerEspera, paginaValida, podeEnviar, tokenValido } from "./comum.js";
+
+/** Armazenamento em memória com a mesma forma de chrome.storage.session (get/set assíncronos). */
+function armazenamentoFalso() {
+  const dados = {};
+  return {
+    async get(chave) {
+      return { [chave]: structuredClone(dados[chave]) };
+    },
+    async set(itens) {
+      Object.assign(dados, structuredClone(itens));
+    },
+  };
+}
+
+test("a espera pela candidatura enviada à mão sobrevive a um novo service worker (usa o armazenamento, não a memória)", async () => {
+  const sessao = armazenamentoFalso();
+  await guardarEspera(sessao, 7, "https://empresa.test/vagas/1");
+  await guardarEspera(sessao, 9, "https://empresa.test/vagas/2");
+  // Um service worker recém-iniciado enxerga a mesma lista: nada depende de variável em memória.
+  assert.deepEqual(await lerEspera(sessao), { 7: "https://empresa.test/vagas/1", 9: "https://empresa.test/vagas/2" });
+  await apagarEspera(sessao, 7);
+  assert.deepEqual(await lerEspera(sessao), { 9: "https://empresa.test/vagas/2" });
+  await apagarEspera(sessao, 9);
+  assert.deepEqual(await lerEspera(sessao), {});
+});
 
 const previaDeExemplo = {
   name: "Ana Maria Souza",
