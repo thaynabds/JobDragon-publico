@@ -20,6 +20,15 @@ describe("tutorial guiado em todos os idiomas do painel", () => {
     });
   }
 
+  it("o passo do prompt aparece traduzido em todos os idiomas, sem cair no inglês", () => {
+    const ingles = passosDo("en")[6]?.titulo;
+    for (const idioma of Object.keys(LOCALES).filter((i) => i !== "en")) {
+      const passo = passosDo(idioma)[6];
+      expect(passo?.alvo, idioma).toBe("prompt-configuracao");
+      expect(passo?.titulo, idioma).not.toBe(ingles);
+    }
+  });
+
   it("português e inglês continuam certos, e um idioma desconhecido cai no inglês", () => {
     expect(passosDo("pt-BR")[0]?.titulo).toBe("Bem-vinda ao Job Dragon");
     expect(passosDo("en")[0]?.titulo).toBe("Welcome to Job Dragon");
