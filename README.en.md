@@ -44,7 +44,7 @@ Job Dragon brings it all into one explainable hub:
 |---|---|
 | Resume and career | Live preview, per-item visibility, Word download, career assistants run by the AI connected through MCP (free) and a screening answers base |
 | Public exams | Stages and deadlines, watched official pages, PDF reading, possible mentions by name and registration, and a warning when a document could not be read |
-| Languages | Search in Portuguese, English and Spanish; full dashboard in those three and main screens in French, Italian, Chinese, Japanese, Hindi, Arabic, Bengali, Russian and Indonesian |
+| Languages | Search in Portuguese, English and Spanish; full dashboard in 13 languages: Portuguese, English, Spanish, French, Italian, Chinese, Japanese, Russian, Arabic, Bengali, Hindi, Indonesian and Urdu |
 | Documents | Versioned résumés, cover letters, certificates and application attachments (up to 5 MB, type checked by content, only your account sees them). Update your résumé by sending a PDF certificate, a Word file, a link or a photo: the text is read on your computer (PDF with Apache PDFBox, photo with Tesseract if installed or through your AI) and becomes a proposed item you check before it goes into the profile |
 | Résumé and career | Résumé from the profile, general or tailored to the job (only reorders and highlights, never makes things up), ready to print as PDF from the browser; cover letter per job; interview prep; most requested skills and salary range from the collected jobs. All local and free |
 | Accounts | Sign-up and login with Argon2id, 15-minute sessions renewed by a rotating refresh token (everything is revoked if it is stolen), lockout after failed attempts |

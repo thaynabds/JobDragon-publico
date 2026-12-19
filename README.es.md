@@ -44,7 +44,7 @@ Job Dragon lo reúne todo en una central única y explicable:
 |---|---|
 | Currículum y carrera | Vista previa en tiempo real, elección de lo que aparece, descarga en Word, asistentes de carrera ejecutados por la IA conectada por MCP (gratis) y base de preguntas de selección |
 | Oposiciones | Etapas y plazos, páginas oficiales vigiladas, lectura de PDF, posibles menciones por nombre e inscripción y aviso cuando un documento no se pudo leer |
-| Idiomas | Búsqueda en portugués, inglés y español; panel completo en esos tres y pantallas principales en francés, italiano, chino, japonés, hindi, árabe, bengalí, ruso e indonesio |
+| Idiomas | Búsqueda en portugués, inglés y español; panel completo en 13 idiomas: portugués, inglés, español, francés, italiano, chino, japonés, ruso, árabe, bengalí, hindi, indonesio y urdu |
 | Documentos | Currículums con versión, cartas, certificados y adjuntos de postulación (hasta 5 MB, tipo verificado por el contenido, solo tu cuenta los ve). Actualiza tu currículum enviando un certificado en PDF, un Word, un enlace o una foto: el texto se lee en tu computadora (PDF con Apache PDFBox, foto con Tesseract si está instalado o con tu IA) y se vuelve una propuesta de ítem que revisas antes de que entre al perfil |
 | Currículum y carrera | Currículum del perfil, general o ajustado a la vacante (solo reordena y destaca, nunca inventa), listo para imprimir en PDF desde el navegador; carta por vacante; preparación de entrevista; competencias más pedidas y rango salarial a partir de las vacantes recolectadas. Todo local y gratuito |
 | Cuentas | Registro e inicio de sesión con Argon2id, sesión de 15 minutos renovada por un token rotativo (se revoca todo si lo roban), bloqueo tras intentos fallidos |

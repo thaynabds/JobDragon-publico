@@ -7,6 +7,7 @@ repositório principal; a lista completa está em [docs/historico-issues-prs.md]
 ## [Não lançado]
 
 ### Adicionado
+- Painel completo em 13 idiomas, logado e deslogado: menu, admin, equipe, pagamentos, chat, consentimento, textos legais, quadro, tutorial e apresentação. Traduções de máquina, sujeitas a revisão de falantes nativos (#434).
 - Carreira: análise do currículo do perfil, com pontos fortes, pontos fracos e áreas sugeridas, a partir só dos dados da própria conta (#256).
 
 ## [1.6.1] - 2026-12-17

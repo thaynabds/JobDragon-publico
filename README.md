@@ -11,7 +11,7 @@
 [![Versão](https://img.shields.io/badge/vers%C3%A3o-1.6.1-7c3aed)](https://github.com/thaynabds/JobDragonQuest-publico/releases/tag/v1.6.1)
 [![Licença](https://img.shields.io/badge/licen%C3%A7a-todos%20os%20direitos%20reservados-6b7280)](#licença)
 [![CI](https://github.com/thaynabds/JobDragonQuest-publico/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/thaynabds/JobDragonQuest-publico/actions/workflows/ci.yml)
-[![Testes](https://img.shields.io/badge/testes-578%20passando%20(API%20340%20%2B%20painel%20168%20%2B%20MCP%2042%20%2B%20Congo%2012%20%2B%20extens%C3%A3o%2015)-16a34a)](#qualidade-e-segurança)
+[![Testes](https://img.shields.io/badge/testes-578%20passando%20(API%20340%20%2B%20painel%20169%20%2B%20MCP%2042%20%2B%20Congo%2012%20%2B%20extens%C3%A3o%2015)-16a34a)](#qualidade-e-segurança)
 [![Java](https://img.shields.io/badge/Java-21-ea580c)](src/jobdragon-api)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-16a34a)](src/jobdragon-api)
 [![React](https://img.shields.io/badge/React-19-0891b2)](src/jobdragon-web)
@@ -44,7 +44,7 @@ O Job Dragon junta tudo numa central única e explicável:
 |---|---|
 | Currículo e carreira | Prévia em tempo real, escolha do que aparece, download em Word, assistentes de carreira e chat com a IA dentro do painel (Ollama gratuito no seu computador, ou Anthropic/OpenAI com a sua chave), além da IA ligada por MCP e base de perguntas de triagem |
 | Concursos | Etapas e prazos, páginas oficiais vigiadas, leitura de PDFs, possíveis menções por nome e inscrição e aviso quando um documento não pôde ser lido |
-| Idiomas | Busca em português, inglês e espanhol; painel completo nesses três e telas principais em francês, italiano, chinês, japonês, hindi, árabe, bengali, russo e indonésio |
+| Idiomas | Busca em português, inglês e espanhol; painel completo em 13 idiomas: português, inglês, espanhol, francês, italiano, chinês, japonês, russo, árabe, bengali, hindi, indonésio e urdu |
 | Documentos | Currículos com versão, cartas, certificados e anexos de candidatura (até 5 MB, tipo conferido pelo conteúdo, só a sua conta vê). Atualize o currículo mandando um certificado em PDF, um Word, um link ou uma foto: o texto é lido no seu computador (PDF com Apache PDFBox, foto com Tesseract se instalado ou pela sua IA) e vira uma proposta de item que você confere antes de entrar no perfil |
 | Currículo e carreira | Currículo do perfil, geral ou ajustado à vaga (só reordena e destaca, nunca inventa), pronto para imprimir em PDF pelo navegador; carta por vaga; preparação de entrevista; competências mais pedidas e faixa salarial a partir das vagas coletadas. Tudo local e gratuito |
 | Contas | Cadastro e login com Argon2id, sessão de 15 minutos renovada por refresh token rotativo (revoga tudo se for roubado), bloqueio após tentativas erradas |

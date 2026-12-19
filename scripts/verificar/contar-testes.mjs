@@ -55,7 +55,10 @@ export function contar() {
 const READMES = [
   {
     arquivo: "README.md",
-    badge: [/testes-\d+%20passando/, (c) => `testes-${c.total}%20passando`],
+    badge: [
+      /testes-\d+%20passando%20\(API%20\d+%20%2B%20painel%20\d+%20%2B%20MCP%20\d+%20%2B%20Congo%20\d+%20%2B%20extens%C3%A3o%20\d+\)/,
+      (c) => `testes-${c.total}%20passando%20(API%20${c.api}%20%2B%20painel%20${c.painel}%20%2B%20MCP%20${c.mcp}%20%2B%20Congo%20${c.congo}%20%2B%20extens%C3%A3o%20${c.extensao})`,
+    ],
     frase: [
       /\*\*\d+ testes automatizados\*\*: \d+ na API \(([^)]*)\), \d+ no painel, \d+ no servidor MCP, \d+ no plugin do Congo e \d+ na extensão do navegador\./,
       (c, m) => `**${c.total} testes automatizados**: ${c.api} na API (${m[1]}), ${c.painel} no painel, ${c.mcp} no servidor MCP, ${c.congo} no plugin do Congo e ${c.extensao} na extensão do navegador.`,
