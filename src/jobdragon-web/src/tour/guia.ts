@@ -230,10 +230,19 @@ function chaveDoIdioma(locale: string): string {
   return achado ?? "en";
 }
 
+/** Texto do passo que aponta para o prompt de configuração (fica na Ajuda). Só português e inglês por enquanto. */
+const PASSO_PROMPT: Record<string, Pick<PassoGuia, "titulo" | "texto">> = {
+  "pt-BR": { titulo: "Configure tudo com a sua IA", texto: "Copie o prompt do cartão na Ajuda e cole numa IA que tenha o MCP do Job Dragon. Ela pergunta os seus dados e configura as telas por você, só gravando depois do seu ok." },
+  en: { titulo: "Set up everything with your AI", texto: "Copy the prompt on the Help card and paste it into an AI that has the Job Dragon MCP. It asks for your details and sets up the screens for you, saving only after you approve." },
+};
+
 /** Passos do tutorial no idioma pedido (rotas e destaques são os mesmos em todos). */
 export function passosDo(locale: string): PassoGuia[] {
   const textos = TEXTOS[chaveDoIdioma(locale)] ?? TEXTOS.en!;
-  return ROTAS.map((r, i) => ({ ...r, ...textos.passos[i]! }));
+  const passos = ROTAS.map((r, i) => ({ ...r, ...textos.passos[i]! }));
+  // O passo do prompt entra antes da Ajuda. Idiomas sem texto próprio para ele usam o inglês, como os demais textos.
+  const prompt = PASSO_PROMPT[chaveDoIdioma(locale)] ?? PASSO_PROMPT.en!;
+  return [...passos.slice(0, 6), { rota: "/ajuda", alvo: "prompt-configuracao", ...prompt }, passos[6]!];
 }
 
 /** Rótulos dos botões e do menu, no mesmo idioma dos passos. */

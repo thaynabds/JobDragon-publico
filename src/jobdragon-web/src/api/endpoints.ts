@@ -46,6 +46,7 @@ import type {
   SimilarBasis,
   SimilarJob,
   SkillDemand,
+  ResumeAnalysis,
   SuggestedAnswer,
   Source,
   SourceInput,
@@ -154,6 +155,7 @@ export const api = {
   coverLetter: (profileId: string, jobId?: string) => request<CoverLetter>(`/api/v1/profiles/${id(profileId)}/cover-letter${query({ jobId })}`),
   interview: (jobId: string, profileId: string) => request<InterviewQuestion[]>(`/api/v1/jobs/${id(jobId)}/interview${query({ profileId })}`),
   careerSalary: (params: { title?: string }) => request<SalaryStats[]>(`/api/v1/career/salary${query(params)}`),
+  resumeAnalysis: (profileId: string) => request<ResumeAnalysis>(`/api/v1/profiles/${id(profileId)}/analysis`),
   careerSkills: (params: { profileId?: string; title?: string }) => request<SkillDemand[]>(`/api/v1/career/skills${query(params)}`),
   profileDocuments: (profileId: string) => request<StoredDocument[]>(`/api/v1/profiles/${id(profileId)}/documents`),
   saveProfileDocument: (profileId: string, kind: DocumentKind, file: File) => {

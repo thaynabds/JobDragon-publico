@@ -38,7 +38,7 @@ describe("tutorial", () => {
       </I18nProvider>,
     );
     const texto = container.querySelector(".prompt-texto")?.textContent ?? "";
-    expect(texto.startsWith("Quero que você atualize minha conta no Job Dragon")).toBe(true);
+    expect(texto.startsWith("Quero que você configure a minha conta no Job Dragon")).toBe(true);
     expect(texto).not.toMatch(/@|\(81\)|\d{11}/);
   });
 

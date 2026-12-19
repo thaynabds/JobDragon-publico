@@ -1,19 +1,24 @@
 import { useState } from "react";
+import { Link, useSearchParams } from "react-router";
 
 import { api } from "../api/endpoints";
 import { CurrencyConverter } from "../components/CurrencyConverter";
 import { Badge, Card, Field, Loading, Notice } from "../components/ui";
 import { useI18n } from "../i18n/I18nContext";
 import { useAsync } from "../utils/useAsync";
+import { ResumeAnalysisCard } from "./ResumeAnalysisCard";
 
 /**
  * Carreira (issue #118): competências mais pedidas e faixa salarial a partir das vagas que a própria conta coletou.
- * Nada vem de fora nem custa nada. O roteiro de negociação é texto fixo, não uma previsão.
+ * Nada vem de fora nem custa nada. O roteiro de negociação é texto fixo, não uma previsão. Com um perfil escolhido,
+ * mostra também a análise do currículo com pontos fortes, fracos e áreas sugeridas (#256).
  */
 export function CareerPage() {
   const { t, errorMessage } = useI18n();
   const profiles = useAsync(() => api.profiles().then((r) => r.data), []);
-  const [profileId, setProfileId] = useState("");
+  const [search] = useSearchParams();
+  // O link "ver a análise" do perfil chega com ?perfil=<id>; o seletor só aceita ids da lista da própria conta.
+  const [profileId, setProfileId] = useState(search.get("perfil") ?? "");
   const [title, setTitle] = useState("");
   const [applied, setApplied] = useState("");
   const skills = useAsync(() => api.careerSkills({ profileId: profileId || undefined, title: applied || undefined }).then((r) => r.data), [profileId, applied]);
@@ -49,6 +54,14 @@ export function CareerPage() {
           {t("common.filter")}
         </button>
       </form>
+
+      {profiles.data && profiles.data.length === 0 && (
+        <Notice tone="info">
+          {t("analysis.noProfiles")} <Link to="/perfis">{t("analysis.createProfile")}</Link>
+        </Notice>
+      )}
+      {profiles.data && profiles.data.length > 0 && !profileId && <Notice tone="info">{t("analysis.pickProfile")}</Notice>}
+      {profileId && (profiles.data ?? []).some((p) => p.id === profileId) && <ResumeAnalysisCard profileId={profileId} />}
 
       <Card title={t("career.skills")}>
         {skills.error ? <Notice tone="error">{errorMessage(skills.error)}</Notice> : null}

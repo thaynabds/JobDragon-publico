@@ -6,9 +6,9 @@ import { passosDo, rotulosDo } from "./guia";
 // O tutorial precisa ter os 7 passos e os rótulos em todos os idiomas do painel, sem texto vazio.
 describe("tutorial guiado em todos os idiomas do painel", () => {
   for (const idioma of Object.keys(LOCALES)) {
-    it(`${idioma}: 7 passos com título e texto, e rótulos preenchidos`, () => {
+    it(`${idioma}: 8 passos com título e texto, e rótulos preenchidos`, () => {
       const passos = passosDo(idioma);
-      expect(passos).toHaveLength(7);
+      expect(passos).toHaveLength(8);
       for (const passo of passos) {
         expect(passo.titulo.trim().length, `título em ${idioma}`).toBeGreaterThan(0);
         expect(passo.texto.trim().length, `texto em ${idioma}`).toBeGreaterThan(0);

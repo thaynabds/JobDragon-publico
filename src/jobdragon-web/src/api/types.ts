@@ -357,6 +357,37 @@ export interface SkillDemand {
   inProfile: boolean;
 }
 
+/** Análise do currículo (#256): códigos que o painel traduz, com valores tirados do próprio perfil. */
+export interface AnalysisPoint {
+  code: string;
+  params: Record<string, string>;
+}
+
+export interface AreaFit {
+  area: string;
+  percent: number;
+  matched: string[];
+  missing: string[];
+  experience: boolean;
+}
+
+export interface JobFit {
+  jobId: string;
+  title: string | null;
+  company: string | null;
+  score: number;
+  recommendation: string;
+}
+
+export interface ResumeAnalysis {
+  score: number;
+  strengths: AnalysisPoint[];
+  weaknesses: AnalysisPoint[];
+  areas: AreaFit[];
+  jobs: JobFit[];
+  jobsSeen: number;
+}
+
 export const DOCUMENT_KINDS = ["RESUME", "COVER_LETTER", "CERTIFICATE", "DIPLOMA", "TRANSCRIPT", "MEDICAL_REPORT", "OTHER"] as const;
 export type DocumentKind = (typeof DOCUMENT_KINDS)[number] | "ATTACHMENT";
 

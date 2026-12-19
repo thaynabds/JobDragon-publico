@@ -1447,3 +1447,37 @@ body.aw-themed .bell-panel {
 .guia-caixa p { margin: 0; }
 .guia-acoes { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; }
 body.aw-themed .guia-caixa { background: var(--aw-surface, var(--surface)); color: var(--aw-text, var(--text)); }
+
+/* Análise do currículo (#256). */
+.analysis-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 16px;
+}
+
+.analysis-list {
+  padding-left: 1.2em;
+  overflow-wrap: anywhere;
+}
+
+.analysis-list li {
+  margin-bottom: 6px;
+}
+
+.analysis-list.good li::marker {
+  color: var(--good);
+}
+
+.analysis-list.warn li::marker {
+  color: var(--warn);
+}
+
+.analysis-meter {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: 10px;
+  margin: 6px 0;
+  accent-color: var(--good);
+}
+

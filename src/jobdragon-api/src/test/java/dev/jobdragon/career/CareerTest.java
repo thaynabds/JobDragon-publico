@@ -190,5 +190,29 @@ class CareerTest extends ApiTestSupport {
         getJson(intruder, "/api/v1/profiles/" + profile + "/cover-letter").andExpect(status().isNotFound());
         getJson(intruder, "/api/v1/career/skills?profileId=" + profile).andExpect(status().isNotFound());
         getJson(intruder, "/api/v1/career/salary").andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+        getJson(intruder, "/api/v1/profiles/" + profile + "/analysis").andExpect(status().isNotFound());
+    }
+
+    @Test
+    void analiseDoCurriculoApontaFortesFracosAreasEVagasDaPropriaConta() throws Exception {
+        String token = newUser();
+        String profile = read(postJson(token, "/api/v1/profiles", PROFILE).andExpect(status().isCreated()), "$.id");
+        String javaJob = job(token, "a1", "Desenvolvedora Java", "", "Java", "Spring Boot");
+        for (int i = 2; i <= 5; i++) {
+            job(token, "a" + i, "Engenheira de dados " + i, "", "Kubernetes", "Python");
+        }
+        String other = newUser();
+        job(other, "x1", "Vaga de outra conta", "", "Java");
+
+        getJson(token, "/api/v1/profiles/" + profile + "/analysis").andExpect(status().isOk())
+                .andExpect(jsonPath("$.jobsSeen").value(5))
+                .andExpect(jsonPath("$.strengths[*].code").value(hasItem("TOP_SKILLS")))
+                .andExpect(jsonPath("$.strengths[*].code").value(hasItem("IN_DEMAND")))
+                .andExpect(jsonPath("$.weaknesses[*].code").value(hasItem("MISSING_DEMAND")))
+                .andExpect(jsonPath("$.weaknesses[*].code").value(hasItem("NO_LANGUAGES")))
+                .andExpect(jsonPath("$.areas[0].area").value("BACKEND"))
+                .andExpect(jsonPath("$.jobs[0].jobId").value(javaJob))
+                .andExpect(jsonPath("$.jobs[*].title").value(not(hasItem("Vaga de outra conta"))));
+        getJson(token, "/api/v1/profiles/" + profile).andExpect(jsonPath("$.skills.length()").value(3));
     }
 }
