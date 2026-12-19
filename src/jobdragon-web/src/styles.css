@@ -1212,8 +1212,8 @@ body.aw-themed .link-button {
   }
 }
 
-.password-input { display: flex; gap: 0.5rem; align-items: center; }
-.password-input input { flex: 1; min-width: 0; }
+.password-input { position: relative; display: block; width: 100%; }
+.password-input input { width: 100%; min-width: 0; box-sizing: border-box; padding-right: 7.5rem; }
 .frequency-input { display: inline-flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
 .frequency-input input { width: 6rem; }
 .update-notice { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
@@ -1242,12 +1242,14 @@ input, select, textarea { max-width: 100%; min-width: 0; }
 .shell, .content, .page, .card, .form-grid > *, .form-row > *, .two-columns > * { min-width: 0; }
 .content { padding: clamp(0.75rem, 2.5vw, 2rem) clamp(0.75rem, 3vw, 2.5rem) 6rem; }
 .page { width: 100%; max-width: 1400px; margin-inline: auto; }
+/* O botão de acessibilidade fica no canto inferior direito; a última linha da página sobe acima dele ao rolar. */
+.page, .auth-page { padding-bottom: 6rem; }
 .update-notice { width: 100%; max-width: 1400px; margin-inline: auto; }
 .table-scroll { max-width: 100%; -webkit-overflow-scrolling: touch; }
 .table { min-width: 100%; }
 .page-header h1 { min-width: 0; }
 .form-row .field, .form-row .field-with-info { flex: 1 1 min(220px, 100%); min-width: 0; }
-.password-input button { white-space: nowrap; flex: none; }
+.password-input button { position: absolute; right: 0.3rem; top: 50%; transform: translateY(-50%); white-space: nowrap; padding: 0.25rem 0.6rem; }
 /* Fixo na janela: nunca empurra a página nem cria rolagem horizontal, em qualquer largura. */
 .bell-panel { position: fixed; top: 3.75rem; left: auto; right: 8px; width: min(420px, calc(100vw - 16px)); max-width: calc(100vw - 16px); max-height: min(80vh, 640px); overflow-x: hidden; overflow-y: auto; }
 .info-tip [role="tooltip"] { max-width: calc(100vw - 32px); }
@@ -1273,7 +1275,7 @@ input, select, textarea { max-width: 100%; min-width: 0; }
   .bell-panel { position: fixed; top: 3.75rem; left: 8px; right: 8px; width: auto; }
   .frequency-input input { flex: 1 1 5rem; width: auto; }
   .frequency-input select { flex: 1 1 7rem; }
-  .auth-page { padding: 0.75rem 0.75rem 5rem; }
+  .auth-page { padding: 0.75rem 0.75rem 6rem; }
   .auth-card { width: 100%; }
 }
 

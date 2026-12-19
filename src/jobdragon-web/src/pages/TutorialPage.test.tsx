@@ -43,6 +43,6 @@ describe("tutorial", () => {
   });
 
   it("usa o inglês para idiomas sem texto próprio", () => {
-    expect(tutorialDo("hi").titulo).toBe("How to use Job Dragon");
+    expect(tutorialDo("de").titulo).toBe("How to use Job Dragon");
   });
 });

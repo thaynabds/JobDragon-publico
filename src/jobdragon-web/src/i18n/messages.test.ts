@@ -2,6 +2,16 @@ import { describe, expect, it } from "vitest";
 
 import { APPLICATION_STATES, ORIGINS } from "../api/types";
 import { detectLocale, format, LOCALE_NAMES, LOCALES, placeholders } from "./messages";
+import { ar } from "./locales/ar";
+import { bn } from "./locales/bn";
+import { en } from "./locales/en";
+import { es } from "./locales/es";
+import { fr } from "./locales/fr";
+import { hi } from "./locales/hi";
+import { id } from "./locales/id";
+import { it as itens, ja, ru } from "./locales/parciais";
+import { ur } from "./locales/ur";
+import { zh } from "./locales/zh";
 
 describe("traduções", () => {
   const reference = LOCALES["pt-BR"];
@@ -13,6 +23,15 @@ describe("traduções", () => {
       for (const [key, value] of Object.entries(messages)) {
         expect(value.trim(), `${code} ${key}`).not.toBe("");
       }
+    }
+  });
+
+  it("cada idioma traz a própria tradução de todas as chaves, sem depender do inglês", () => {
+    const dicionarios: Record<string, Partial<Record<string, string>>> = { en, es, fr, it: itens, ja, ru, zh, ar, bn, hi, id, ur };
+    const chaves = Object.keys(reference);
+    for (const [codigo, dicionario] of Object.entries(dicionarios)) {
+      const faltando = chaves.filter((chave) => !(dicionario[chave] ?? "").trim());
+      expect(faltando, codigo).toEqual([]);
     }
   });
 

@@ -1,5 +1,17 @@
-// Tutorial visual do Job Dragon. Português e inglês; os demais idiomas usam o inglês até ter revisão nativa.
+// Tutorial visual do Job Dragon. Os 13 idiomas da interface têm texto próprio (traduções de máquina até revisão nativa).
 // Os nomes de telas e botões são os do próprio app, para o usuário achar cada passo na tela.
+
+import { es } from "./idiomas/es";
+import { fr } from "./idiomas/fr";
+import { it } from "./idiomas/it";
+import { ja } from "./idiomas/ja";
+import { ru } from "./idiomas/ru";
+import { zh } from "./idiomas/zh";
+import { hi } from "./idiomas/hi";
+import { ar } from "./idiomas/ar";
+import { bn } from "./idiomas/bn";
+import { id } from "./idiomas/id";
+import { ur } from "./idiomas/ur";
 
 export interface Passo {
   titulo: string;
@@ -214,7 +226,22 @@ const en: Tutorial = {
   ],
 };
 
-const POR_IDIOMA: Record<string, Tutorial> = { "pt-BR": pt, pt, en };
+const POR_IDIOMA: Record<string, Tutorial> = {
+  "pt-BR": pt,
+  pt,
+  en,
+  es: es,
+  fr: fr,
+  it: it,
+  ja: ja,
+  ru: ru,
+  zh: zh,
+  hi: hi,
+  ar: ar,
+  bn: bn,
+  id: id,
+  ur: ur,
+};
 
 /** Texto do tutorial no idioma da interface. Idiomas sem texto próprio usam o inglês. */
 export function tutorialDo(locale: string): Tutorial {
