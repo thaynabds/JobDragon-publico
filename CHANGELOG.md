@@ -10,6 +10,11 @@ repositório principal; a lista completa está em [docs/historico-issues-prs.md]
 - Painel completo em 13 idiomas, logado e deslogado: menu, admin, equipe, pagamentos, chat, consentimento, textos legais, quadro, tutorial e apresentação. Traduções de máquina, sujeitas a revisão de falantes nativos (#434).
 - Carreira: análise do currículo do perfil, com pontos fortes, pontos fracos e áreas sugeridas, a partir só dos dados da própria conta (#256).
 
+### Corrigido
+- Cabeçalho da página inicial: rótulo e caixa do idioma alinhados com "Entrar" e o botão de teste (#434).
+- Formulários em árabe e urdu: o botão "i" de ajuda não cobre mais o rótulo do campo (#434).
+- Apresentação: prints dos 13 idiomas com a interface e os dados de exemplo na língua escolhida (#434).
+
 ## [1.6.1] - 2026-12-17
 
 ### Corrigido
