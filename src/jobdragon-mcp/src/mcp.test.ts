@@ -11,7 +11,7 @@ import { ConfigError, loadConfig } from "./config.js";
 import { buildServer } from "./server.js";
 import { formatResult, MAX_OUTPUT_CHARS, needsConfirmation, TOOLS, UNTRUSTED_NOTE } from "./tools.js";
 
-const TOKEN = "jdq_" + "a".repeat(43);
+const TOKEN = "jobdragon_" + "a".repeat(43);
 const ID = "3f2b7c1e-9d4a-4b8e-8f00-1234567890ab";
 
 describe("configuração", () => {
@@ -53,7 +53,7 @@ describe("configuração", () => {
   });
 
   it("recusa token ausente ou malformado sem repetir o valor no erro", () => {
-    const secret = "jdq_segredo-curto";
+    const secret = "jobdragon_segredo-curto";
     try {
       loadConfig({ JOBDRAGON_TOKEN: secret });
       expect.unreachable();
@@ -375,7 +375,7 @@ describe("ferramentas", () => {
 
   it("envia FormData sem Content-Type JSON", async () => {
     const fetchImpl = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
-    const client = createClient({ apiUrl: "http://127.0.0.1:8080", token: "jdq_" + "a".repeat(43) } as never, fetchImpl as never);
+    const client = createClient({ apiUrl: "http://127.0.0.1:8080", token: "jobdragon_" + "a".repeat(43) } as never, fetchImpl as never);
     const form = new FormData();
     form.append("file", new Blob(["x"]), "a.txt");
     await client.request("POST", "/api/v1/documents/read", form);
@@ -451,5 +451,200 @@ describe("e-mail pela IA", () => {
     const r = (await ferramenta!.run(undefined as never, { assistente: "acompanhar_email" } as never)) as { objetivo: string };
     expect(r.objetivo).toContain("nunca apague");
     expect(r.objetivo).toContain("Só leia");
+  });
+});
+
+describe("concursos, hackathons e áreas", () => {
+  const ferramenta = (nome: string) => TOOLS.find((t) => t.name === nome)!;
+
+  it("cadastrar concurso pede confirmação; consultas não", () => {
+    expect(needsConfirmation(ferramenta("jobdragon_concurso_criar"))).toBe(true);
+    expect(needsConfirmation(ferramenta("jobdragon_concurso_preencher"))).toBe(false);
+    expect(needsConfirmation(ferramenta("jobdragon_areas_listar"))).toBe(false);
+  });
+
+  it("filtra por tipo e área na consulta e aceita só valores fechados", async () => {
+    const request = vi.fn().mockResolvedValue([]);
+    const client: Client = { request };
+    await ferramenta("jobdragon_listar_concursos").run(client, { tipo: "HACKATHON", area: "TI.DEV" } as never);
+    expect(request).toHaveBeenLastCalledWith("GET", "/api/v1/contests?kind=HACKATHON&area=TI.DEV");
+    const schema = ferramenta("jobdragon_listar_concursos").schema;
+    expect(schema.safeParse({ tipo: "LOTERIA" }).success).toBe(false);
+    expect(schema.safeParse({ tipo: "BOOTCAMP", area: "SAUDE" }).success).toBe(true);
+  });
+
+  it("preenchimento usa o perfil informado e não envia nada", async () => {
+    const request = vi.fn().mockResolvedValue([]);
+    const client: Client = { request };
+    const perfilId = "3f2b7c1e-9d4a-4b8e-8f00-1234567890ab";
+    const concursoId = "5a1d2c3e-4f5a-4b6c-8d7e-0123456789ab";
+    await ferramenta("jobdragon_concurso_preencher").run(client, { concursoId, perfilId } as never);
+    expect(request).toHaveBeenCalledWith("GET", `/api/v1/contests/${concursoId}/prefill?profileId=${perfilId}`);
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it("cadastro monta o corpo com os nomes da API", async () => {
+    const request = vi.fn().mockResolvedValue({});
+    const client: Client = { request };
+    await ferramenta("jobdragon_concurso_criar").run(client, {
+      nome: "Hackathon Teste",
+      tipo: "HACKATHON",
+      areas: ["TI.DEV.BACK"],
+    } as never);
+    expect(request).toHaveBeenCalledWith("POST", "/api/v1/contests", expect.objectContaining({
+      name: "Hackathon Teste",
+      kind: "HACKATHON",
+      areas: ["TI.DEV.BACK"],
+    }));
+  });
+});
+
+describe("atualização e verificação de concursos", () => {
+  const ferramenta = (nome: string) => TOOLS.find((t) => t.name === nome)!;
+  const atual = {
+    id: "00000000-0000-4000-8000-000000000001",
+    name: "Concurso Saúde",
+    organ: "Prefeitura",
+    board: "Banca X",
+    notice: "Edital 1",
+    roleName: "Enfermeiro",
+    stateCode: "SP",
+    city: "Campinas",
+    registration: "123456",
+    searchName: "Ana Silva",
+    validUntil: "2027-03-01",
+    notes: "Prova em março",
+    stages: [{ name: "Inscrição", date: "2027-02-01" }],
+    kind: "CONCURSO",
+    areas: ["SAUDE.ENF"],
+    watches: [{ id: "w1" }],
+  };
+
+  it("atualizar lê o concurso, muda só o campo pedido e mantém os outros", async () => {
+    const request = vi.fn().mockResolvedValueOnce(atual).mockResolvedValueOnce({ ok: true });
+    const client: Client = { request };
+    await ferramenta("jobdragon_concurso_atualizar").run(client, {
+      concursoId: atual.id,
+      cargo: "Técnico de enfermagem",
+    } as never);
+    expect(request).toHaveBeenNthCalledWith(1, "GET", `/api/v1/contests/${atual.id}`);
+    const [metodo, caminho, corpo] = request.mock.calls[1] as [string, string, Record<string, unknown>];
+    expect(metodo).toBe("PUT");
+    expect(caminho).toBe(`/api/v1/contests/${atual.id}`);
+    expect(corpo).toMatchObject({
+      name: "Concurso Saúde",
+      roleName: "Técnico de enfermagem",
+      registration: "123456",
+      searchName: "Ana Silva",
+      validUntil: "2027-03-01",
+      notes: "Prova em março",
+      stages: atual.stages,
+      kind: "CONCURSO",
+      areas: ["SAUDE.ENF"],
+    });
+    expect(corpo).not.toHaveProperty("watches");
+  });
+
+  it("atualizar perfil lê a versão atual, envia só o campo pedido por PATCH", async () => {
+    const perfilId = "11111111-2222-4333-8444-555555555555";
+    const request = vi
+      .fn()
+      .mockResolvedValueOnce({ id: perfilId, version: 7, name: "Perfil", headline: "Antigo", skills: [{ name: "Java" }] })
+      .mockResolvedValueOnce({ ok: true });
+    const client: Client = { request };
+    await ferramenta("jobdragon_perfil_atualizar").run(client, { perfilId, titulo: "Novo título" } as never);
+    expect(request).toHaveBeenNthCalledWith(1, "GET", `/api/v1/profiles/${perfilId}`);
+    const [metodo, caminho, corpo] = request.mock.calls[1] as [string, string, Record<string, unknown>];
+    expect(metodo).toBe("PATCH");
+    expect(caminho).toBe(`/api/v1/profiles/${perfilId}`);
+    expect(corpo).toEqual({ version: 7, headline: "Novo título" });
+    expect(corpo).not.toHaveProperty("skills");
+  });
+
+  it("atualizar perfil valida senioridade e pontuação antes de qualquer chamada", () => {
+    const perfilId = "11111111-2222-4333-8444-555555555555";
+    expect(ferramenta("jobdragon_perfil_atualizar").schema.safeParse({ perfilId, senioridade: "GURU" }).success).toBe(false);
+    expect(ferramenta("jobdragon_perfil_atualizar").schema.safeParse({ perfilId, pontuacaoMinima: 101 }).success).toBe(false);
+    expect(ferramenta("jobdragon_perfil_atualizar").schema.safeParse({ perfilId, areas: ["x".repeat(41)] }).success).toBe(false);
+    expect(ferramenta("jobdragon_perfil_atualizar").schema.safeParse({ perfilId, senioridade: "SENIOR" }).success).toBe(true);
+  });
+
+  it("atualizar valida o código do estado e o tipo antes de qualquer chamada", () => {
+    expect(ferramenta("jobdragon_concurso_atualizar").schema.safeParse({ concursoId: atual.id, uf: "sp" }).success).toBe(false);
+    expect(ferramenta("jobdragon_concurso_atualizar").schema.safeParse({ concursoId: atual.id, tipo: "FEIRA" }).success).toBe(false);
+  });
+
+  it("fontes de concursos: cadastrar envia a frequência em horas e valida o intervalo antes da chamada", async () => {
+    const request = vi.fn().mockResolvedValue({ id: "f1" });
+    const client: Client = { request };
+    await ferramenta("jobdragon_fontes_concursos_cadastrar").run(client, {
+      nome: "Devpost", tipo: "HACKATHON", url: "https://devpost.com/hackathons", frequenciaHoras: 24,
+    } as never);
+    expect(request).toHaveBeenCalledWith("POST", "/api/v1/contest-sources", {
+      name: "Devpost", kind: "HACKATHON", url: "https://devpost.com/hackathons", frequencyHours: 24, enabled: undefined,
+    });
+    const schema = ferramenta("jobdragon_fontes_concursos_cadastrar").schema;
+    expect(schema.safeParse({ nome: "x", url: "https://a.org", frequenciaHoras: 5 }).success).toBe(false);
+    expect(schema.safeParse({ nome: "x", url: "https://a.org", frequenciaHoras: 169 }).success).toBe(false);
+    expect(schema.safeParse({ nome: "x", url: "não é url", frequenciaHoras: 24 }).success).toBe(false);
+    expect(schema.safeParse({ nome: "x", url: "https://a.org", frequenciaHoras: 168 }).success).toBe(true);
+  });
+
+  it("fontes de concursos: atualizar muda só os campos enviados e pausar não apaga nada", async () => {
+    const fonteId = "11111111-2222-4333-8444-555555555555";
+    const request = vi.fn().mockResolvedValue({});
+    const client: Client = { request };
+    await ferramenta("jobdragon_fontes_concursos_atualizar").run(client, { fonteId, ativa: false } as never);
+    expect(request).toHaveBeenLastCalledWith("PATCH", `/api/v1/contest-sources/${fonteId}`, {
+      name: undefined, frequencyHours: undefined, enabled: false,
+    });
+    expect(TOOLS.some((tool) => tool.name === "jobdragon_fontes_concursos_excluir")).toBe(false);
+    for (const nome of ["jobdragon_fontes_concursos_cadastrar", "jobdragon_fontes_concursos_atualizar"]) {
+      expect(needsConfirmation(ferramenta(nome))).toBe(true);
+    }
+    expect(needsConfirmation(ferramenta("jobdragon_fontes_concursos_listar"))).toBe(false);
+  });
+
+  it("ocultar vaga manda os ids para a rota de ocultar e exige confirmação", async () => {
+    const vagaIds = ["11111111-2222-4333-8444-555555555555"];
+    const request = vi.fn().mockResolvedValue({ hidden: 1 });
+    await ferramenta("jobdragon_vaga_ocultar").run({ request }, { vagaIds } as never);
+    expect(request).toHaveBeenCalledWith("POST", "/api/v1/jobs/ocultar", { ids: vagaIds });
+    expect(needsConfirmation(ferramenta("jobdragon_vaga_ocultar"))).toBe(true);
+    expect(ferramenta("jobdragon_vaga_ocultar").schema.safeParse({ vagaIds: [] }).success).toBe(false);
+  });
+
+  it("criar perfil valida a senioridade e envia só os campos informados", async () => {
+    const request = vi.fn().mockResolvedValue({ id: "p1" });
+    await ferramenta("jobdragon_perfil_criar").run({ request }, { nome: "Dados", senioridade: "JUNIOR" } as never);
+    expect(request).toHaveBeenCalledWith("POST", "/api/v1/profiles", {
+      name: "Dados", seniority: "JUNIOR", objective: undefined, desiredTitles: undefined, areas: undefined, locations: undefined,
+    });
+    expect(ferramenta("jobdragon_perfil_criar").schema.safeParse({ nome: "x", senioridade: "GURU" }).success).toBe(false);
+    expect(needsConfirmation(ferramenta("jobdragon_perfil_criar"))).toBe(true);
+  });
+
+  it("anexar documento recusa laudo médico e nome com barra, e envia tipo e arquivo como multipart", async () => {
+    const perfilId = "11111111-2222-4333-8444-555555555555";
+    const schema = ferramenta("jobdragon_perfil_enviar_documento").schema;
+    const base = { perfilId, conteudoBase64: "aGVsbG8=" };
+    expect(schema.safeParse({ ...base, tipo: "MEDICAL_REPORT", nomeArquivo: "laudo.pdf" }).success).toBe(false);
+    expect(schema.safeParse({ ...base, tipo: "CERTIFICATE", nomeArquivo: "../../etc/passwd" }).success).toBe(false);
+    const request = vi.fn().mockResolvedValue({ id: "d1" });
+    await ferramenta("jobdragon_perfil_enviar_documento").run({ request }, { ...base, tipo: "CERTIFICATE", nomeArquivo: "curso.pdf" } as never);
+    const [metodo, caminho, corpo] = request.mock.calls[0] as [string, string, FormData];
+    expect(metodo).toBe("POST");
+    expect(caminho).toBe(`/api/v1/profiles/${perfilId}/documents`);
+    expect(corpo).toBeInstanceOf(FormData);
+    expect(corpo.get("kind")).toBe("CERTIFICATE");
+    expect(needsConfirmation(ferramenta("jobdragon_perfil_enviar_documento"))).toBe(true);
+  });
+
+  it("verificar faz a varredura agora e exige confirmação", async () => {
+    const request = vi.fn().mockResolvedValue({ pages: 2, changed: 1, documents: 0, matches: 0, unread: 1 });
+    const client: Client = { request };
+    await ferramenta("jobdragon_concurso_verificar").run(client, { concursoId: atual.id } as never);
+    expect(request).toHaveBeenCalledWith("POST", `/api/v1/contests/${atual.id}/scan`);
+    expect(needsConfirmation(ferramenta("jobdragon_concurso_verificar"))).toBe(true);
   });
 });

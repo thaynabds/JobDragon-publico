@@ -17,8 +17,8 @@ const REGRA_PT = {
 
 test("o total é a soma das partes e toda parte tem teste", () => {
   const c = contar();
-  assert.equal(c.total, c.api + c.painel + c.mcp + c.congo + c.extensao);
-  for (const parte of ["api", "painel", "mcp", "congo", "extensao"]) assert.ok(c[parte] > 0, `${parte} sem testes`);
+  assert.equal(c.total, c.api + c.painel + c.mcp + c.extensao);
+  for (const parte of ["api", "painel", "mcp", "extensao"]) assert.ok(c[parte] > 0, `${parte} sem testes`);
 });
 
 test("não conta os testes da pasta comercial (o espelho público tem o mesmo número)", () => {

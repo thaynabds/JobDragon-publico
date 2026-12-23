@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Cria ou atualiza o conjunto padrão de labels (.github/labels.json) num repositório do GitHub. Não apaga nenhuma label.
-// Uso: node scripts/criar-labels.mjs thaynabds/JobDragonQuest [thaynabds/JobDragonQuest-publico ...]
+// Uso: node scripts/criar-labels.mjs thaynabds/JobDragon [thaynabds/JobDragon-publico ...]
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";

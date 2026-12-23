@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SERVER = join(ROOT, "src", "jobdragon-mcp", "dist", "index.js");
-const TOKEN = /^jdq_[A-Za-z0-9_-]{43}$/;
+const TOKEN = /^(jobdragon|jdq)_[A-Za-z0-9_-]{43}$/;
 const CLIENTS = ["claude-desktop", "claude-code", "cursor", "json"];
 
 function fail(message) {
@@ -62,8 +62,11 @@ export function cleanToken(raw) {
 /** Explica o que está errado no token sem mostrar o valor. */
 export function tokenProblem(token) {
   if (!token) return "nenhum token foi colado";
-  if (!token.startsWith("jdq_")) return "o token precisa começar com jdq_ (copie o token inteiro, não o nome dele)";
-  if (token.length !== 47) return `o token tem ${token.length} caracteres e deveria ter 47 (copie de novo, inteiro)`;
+  // Tokens criados antes da troca de nome usam o prefixo jdq_ e continuam aceitos até serem revogados.
+  const prefixo = token.startsWith("jobdragon_") ? "jobdragon_" : token.startsWith("jdq_") ? "jdq_" : null;
+  if (!prefixo) return "o token precisa começar com jobdragon_ (copie o token inteiro, não o nome dele)";
+  const esperado = prefixo.length + 43;
+  if (token.length !== esperado) return `o token tem ${token.length} caracteres e deveria ter ${esperado} (copie de novo, inteiro)`;
   return "o token tem caracteres que não deveria ter (copie de novo direto do painel)";
 }
 

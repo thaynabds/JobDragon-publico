@@ -10,7 +10,7 @@ document.getElementById("opcoes").addEventListener("submit", async (evento) => {
     return;
   }
   if (!token) {
-    situacao.textContent = "Token inválido: copie o token pessoal inteiro (começa com jdq_).";
+    situacao.textContent = "Token inválido: copie o token pessoal inteiro (começa com jobdragon_).";
     return;
   }
   // Servidor em HTTPS: o navegador pede a permissão só para esse endereço.

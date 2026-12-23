@@ -88,6 +88,5 @@ Próximos passos:
   2. Em Configurações > Integrações e tokens de acesso, crie um token.
   3. Ligue a sua IA ao Job Dragon pelo MCP (o token é digitado sem aparecer na tela):
        node scripts/conectar-mcp.mjs --cliente claude-desktop   (ou claude-code, cursor, json)
-  4. Opcional: avisos pelo Discord com o Congo Grey Parrot: scripts/conectar-congo.sh
 EOF
 echo "INSTALACAO_CONCLUIDA"

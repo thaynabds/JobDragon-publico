@@ -21,7 +21,7 @@ test("API local não liga a permissão de endereço remoto", () => {
 
 test("o token nunca vai para as variáveis, só o caminho do arquivo", () => {
   const env = mcpEnv({ api: "https://jobdragon.works", tokenFile: TOKEN });
-  assert.ok(!Object.values(env).some((v) => String(v).startsWith("jdq_")));
+  assert.ok(!Object.values(env).some((v) => /^(jobdragon|jdq)_/.test(String(v))));
   assert.equal(env.JOBDRAGON_TOKEN, undefined);
 });
 

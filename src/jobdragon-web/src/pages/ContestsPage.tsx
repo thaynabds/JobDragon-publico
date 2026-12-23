@@ -1,24 +1,47 @@
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 
 import { api } from "../api/endpoints";
-import type { Contest, ContestInput, ContestStage } from "../api/types";
-import { Button, Card, Field, Loading, Notice } from "../components/ui";
+import type { AreaNode, Contest, ContestInput, ContestKind, ContestStage, PrefillField } from "../api/types";
+import { AreaPicker } from "../components/AreaPicker";
+import { ContestSourcesPanel } from "../components/ContestSourcesPanel";
+import { Badge, Button, Card, Field, Loading, Notice } from "../components/ui";
 import { useI18n } from "../i18n/I18nContext";
 import type { MessageKey } from "../i18n/messages";
 import { useAsync } from "../utils/useAsync";
 
 const STATUSES = ["PLANNED", "OPEN", "DONE", "MISSED", "NOT_APPLICABLE"] as const;
-const EMPTY: ContestInput = { name: "", organ: null, board: null, notice: null, roleName: null, registration: null, searchName: null, validUntil: null, notes: null, stages: [] };
+/** Tipos de cada página: concursos; e hackathons, bootcamps, trainees e outros programas. */
+export const EXAM_KINDS: ContestKind[] = ["CONCURSO"];
+export const PROGRAM_KINDS: ContestKind[] = ["HACKATHON", "BOOTCAMP", "TRAINEE", "PROGRAMA"];
+/** Campos da inscrição que vêm do perfil ou do concurso; os demais são sempre da pessoa. */
+const PROFILE_FIELDS = ["cargo", "areas", "objetivo"];
+const EMPTY: ContestInput = { name: "", organ: null, board: null, notice: null, roleName: null, registration: null, searchName: null, validUntil: null, notes: null, stages: [], kind: "CONCURSO", areas: [] };
 const blank = (value: string) => (value.trim() === "" ? null : value);
 
-/** Concursos: etapas e prazos, páginas oficiais vigiadas e possíveis menções, sempre para conferir na fonte. */
-export function ContestsPage() {
+/** Nome de cada código da árvore de áreas (área ou profissão). */
+function areaNames(nodes: AreaNode[], into: Record<string, string> = {}): Record<string, string> {
+  for (const node of nodes) {
+    into[node.code] = node.name;
+    areaNames(node.children, into);
+  }
+  return into;
+}
+
+/** Concursos ou programas (hackathons, bootcamps, trainees): etapas e prazos, páginas oficiais vigiadas e possíveis menções, sempre para conferir na fonte. */
+export function ContestsPage({ kinds = EXAM_KINDS }: { kinds?: ContestKind[] }) {
   const { t, errorMessage } = useI18n();
   const list = useAsync(() => api.contests().then((r) => r.data), []);
+  const profiles = useAsync(() => api.profiles().then((r) => r.data), []);
+  const areas = useAsync(() => api.contestAreas().then((r) => r.data), []);
+  const names = useMemo(() => areaNames(areas.data ?? []), [areas.data]);
   const [form, setForm] = useState<ContestInput | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
   const [message, setMessage] = useState<{ tone: "success" | "error"; text: string } | null>(null);
   const [urls, setUrls] = useState<Record<string, string>>({});
+  const [areaFilter, setAreaFilter] = useState("");
+  const [profileFor, setProfileFor] = useState<Record<string, string>>({});
+  const [prefill, setPrefill] = useState<{ contestId: string; fields: PrefillField[] } | null>(null);
+  const isPrograms = !kinds.includes("CONCURSO");
   const run = async (action: () => Promise<unknown>, done?: string) => {
     setMessage(null);
     try {
@@ -38,6 +61,17 @@ export function ContestsPage() {
       setEditId(null);
     }, t("common.saved"));
   };
+  const loadPrefill = async (contestId: string) => {
+    const profileId = profileFor[contestId] ?? profiles.data?.[0]?.id;
+    if (!profileId) return;
+    setMessage(null);
+    try {
+      const fields = (await api.contestPrefill(contestId, profileId)).data;
+      setPrefill({ contestId, fields });
+    } catch (err) {
+      setMessage({ tone: "error", text: errorMessage(err) });
+    }
+  };
   const text = (field: keyof ContestInput, key: string, max: number, type = "text") => form && (
     <Field label={t(key as MessageKey)}>
       <input type={type} maxLength={max} required={field === "name"} value={(form[field] as string | null) ?? ""} onChange={(e) => setForm({ ...form, [field]: field === "name" ? e.target.value : blank(e.target.value) })} />
@@ -49,18 +83,26 @@ export function ContestsPage() {
     setEditId(id);
     setForm(rest);
   };
+  const visible = (list.data ?? []).filter((c) => kinds.includes(c.kind)
+    && (areaFilter === "" || c.areas.some((a) => a === areaFilter || a.startsWith(`${areaFilter}.`))));
   if (list.loading && !list.data) return <Loading />;
   return (
     <>
       <div className="page-header">
-        <h1>{t("contests.title")}</h1>
-        <Button variant="primary" onClick={() => { setEditId(null); setForm({ ...EMPTY }); }}>{t("common.add")}</Button>
+        <h1>{isPrograms ? t("hackathons.title") : t("contests.title")}</h1>
+        <Button variant="primary" onClick={() => { setEditId(null); setForm({ ...EMPTY, kind: kinds[0] ?? "CONCURSO" }); }}>{t("common.add")}</Button>
       </div>
       <Notice tone="info">{t("contests.warning")}</Notice>
+      <ContestSourcesPanel kinds={kinds} />
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
       {form && (
         <Card>
           <form onSubmit={submit} className="form-grid">
+            <Field label={t("contests.kind")}>
+              <select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value as ContestKind })}>
+                {kinds.map((k) => <option key={k} value={k}>{t(`contests.kind.${k}` as MessageKey)}</option>)}
+              </select>
+            </Field>
             {text("name", "contests.name", 200)}
             {text("organ", "contests.organ", 200)}
             {text("board", "contests.board", 120)}
@@ -69,6 +111,7 @@ export function ContestsPage() {
             {text("registration", "contests.registration", 40)}
             {text("searchName", "contests.searchName", 160)}
             {text("validUntil", "contests.validUntil", 10, "date")}
+            <AreaPicker label={t("contests.areas")} tree={areas.data ?? []} value={form.areas} onChange={(selected) => setForm({ ...form, areas: selected })} />
             <fieldset className="field-wide">
               <legend>{t("contests.stages")}</legend>
               {form.stages.map((stage, index) => (
@@ -91,7 +134,15 @@ export function ContestsPage() {
           </form>
         </Card>
       )}
-      {(list.data ?? []).map((c) => (
+      {(areas.data ?? []).length > 0 && (
+        <Field label={t("contests.areaFilter")}>
+          <select value={areaFilter} onChange={(e) => setAreaFilter(e.target.value)}>
+            <option value="">{t("contests.allAreas")}</option>
+            {Object.entries(names).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+          </select>
+        </Field>
+      )}
+      {visible.map((c) => (
         <Card key={c.id} title={c.name} actions={(
           <>
             <Button onClick={() => edit(c)}>{t("common.edit")}</Button>
@@ -99,7 +150,9 @@ export function ContestsPage() {
             <Button variant="ghost" onClick={() => { if (window.confirm(t("common.confirmDelete"))) void run(() => api.deleteContest(c.id)); }}>{t("common.delete")}</Button>
           </>
         )}>
+          <p><Badge tone="info">{t(`contests.kind.${c.kind}` as MessageKey)}</Badge></p>
           <p className="small muted">{[c.organ, c.board, c.roleName].filter(Boolean).join(" · ")}</p>
+          {c.areas.length > 0 && <p className="small muted">{c.areas.map((code) => names[code] ?? code).join(" · ")}</p>}
           {c.stages.length > 0 && <ul>{c.stages.map((s, i) => <li key={i}>{s.title}{s.deadline ? ` · ${t("contests.deadline")}: ${s.deadline}` : ""} · {t(`contests.status.${s.status}` as MessageKey)}</li>)}</ul>}
           <h3>{t("contests.watches")}</h3>
           <ul>{c.watches.map((w) => (
@@ -112,6 +165,26 @@ export function ContestsPage() {
             <input type="url" aria-label={t("contests.addWatch")} placeholder="https://" maxLength={2048} value={urls[c.id] ?? ""} onChange={(e) => setUrls({ ...urls, [c.id]: e.target.value })} />
             <Button disabled={!urls[c.id]} onClick={() => void run(async () => { await api.addContestWatch(c.id, urls[c.id] ?? ""); setUrls({ ...urls, [c.id]: "" }); })}>{t("contests.addWatch")}</Button>
           </div>
+          {(profiles.data ?? []).length > 0 && (
+            <div className="form-row">
+              <select aria-label={t("contests.prefill.pick")} value={profileFor[c.id] ?? profiles.data?.[0]?.id ?? ""} onChange={(e) => setProfileFor({ ...profileFor, [c.id]: e.target.value })}>
+                {(profiles.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+              <Button onClick={() => void loadPrefill(c.id)}>{t("contests.prefill.button")}</Button>
+            </div>
+          )}
+          {prefill?.contestId === c.id && (
+            <ul>
+              {prefill.fields.filter((f) => PROFILE_FIELDS.includes(f.field)).map((f) => (
+                <li key={f.field}>
+                  <strong>{t(`contests.prefill.${f.field}` as MessageKey)}</strong>:{" "}
+                  {f.value ?? t("contests.prefill.none")}{" "}
+                  {f.value && <span className="small muted">({f.source === "CONCURSO" ? t("contests.prefill.fromContest") : t("contests.prefill.fromProfile")})</span>}
+                </li>
+              ))}
+              <li className="small muted">{t("contests.prefill.sensitive")}</li>
+            </ul>
+          )}
           {c.matches.length > 0 && (
             <>
               <h3>{t("contests.matches")}</h3>
@@ -126,7 +199,7 @@ export function ContestsPage() {
           {c.documents.some((d) => d.status !== "READ") && <Notice tone="error">{t("contests.unread")}</Notice>}
         </Card>
       ))}
-      {(list.data ?? []).length === 0 && !form && <p className="muted">{t("common.empty")}</p>}
+      {visible.length === 0 && !form && <p className="muted">{t("common.empty")}</p>}
     </>
   );
 }

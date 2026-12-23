@@ -56,7 +56,6 @@ O CI confere as mensagens dos commits de cada PR com `scripts/verificar/commits.
 - API: `cd src/jobdragon-api && ./mvnw verify` (testes e cobertura mínima de 80% nos pacotes críticos).
 - Painel: `cd src/jobdragon-web && npm run verify` (lint, tipos, testes e build).
 - MCP: `cd src/jobdragon-mcp && npm run verify`.
-- Plugin do Congo: `python -m unittest discover -s integrations/congo -p 'test_*.py'`.
 - Extensão: `node --test extensao-navegador/comum.test.mjs`.
 - Sistema rodando: `scripts/testar-api.py`, `scripts/testar-avisos.py`, `scripts/testar-coleta.py`.
 - Contador de testes dos READMEs: `node scripts/verificar/contar-testes.mjs --atualizar`. O pre-commit roda sozinho quando um teste muda, e o CI falha se o número ficar velho.

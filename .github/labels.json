@@ -18,7 +18,7 @@
   { "name": "stack:backend", "color": "f9d0c4", "description": "API Java" },
   { "name": "stack:frontend", "color": "c2e0c6", "description": "Painel React" },
   { "name": "stack:mcp", "color": "d4c5f9", "description": "Servidor MCP" },
-  { "name": "stack:integration", "color": "fef2c0", "description": "Integrações (Congo, extensão, ATS)" },
+  { "name": "stack:integration", "color": "fef2c0", "description": "Integrações (extensão, ATS)" },
   { "name": "scope:devops", "color": "006b75", "description": "CI, scripts e publicação" },
   { "name": "scope:docs", "color": "0052cc", "description": "Documentos de engenharia" },
   { "name": "scope:security", "color": "e99695", "description": "Modelo de ameaças e auditorias" }

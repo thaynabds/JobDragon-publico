@@ -31,12 +31,12 @@ export function apiPath(segments: readonly string[], query: Query = {}): string 
 }
 
 export interface Client {
-  request<T>(method: "GET" | "POST" | "PUT", path: string, body?: unknown, headers?: Record<string, string>): Promise<T>;
+  request<T>(method: "GET" | "POST" | "PUT" | "PATCH", path: string, body?: unknown, headers?: Record<string, string>): Promise<T>;
 }
 
 export function createClient(config: Config, fetchImpl: typeof fetch = fetch): Client {
   return {
-    async request<T>(method: "GET" | "POST" | "PUT", path: string, body?: unknown, headers: Record<string, string> = {}) {
+    async request<T>(method: "GET" | "POST" | "PUT" | "PATCH", path: string, body?: unknown, headers: Record<string, string> = {}) {
       if (!path.startsWith("/api/v1/")) {
         throw new Error("Caminho de API inválido");
       }

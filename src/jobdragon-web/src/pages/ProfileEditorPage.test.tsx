@@ -9,6 +9,7 @@ import { countryCode, languageName } from "../utils/places";
 import { ProfileEditorPage, toInput } from "./ProfileEditorPage";
 
 const api = vi.hoisted(() => ({
+  contestAreas: vi.fn(() => Promise.resolve({ data: [] })),
   createProfile: vi.fn(),
   updateProfile: vi.fn(),
   deleteProfile: vi.fn(),
@@ -43,6 +44,7 @@ const saved: Profile = {
   restrictions: null,
   preferredLanguage: "pt-BR",
   desiredTitles: ["Desenvolvedora Java"],
+  areas: ["TI.DEV.BACK"],
   locations: ["Recife"],
   workModes: ["REMOTE"],
   entries: [],

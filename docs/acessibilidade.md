@@ -7,7 +7,7 @@ Referência: WCAG 2.2 nível AA. ✅ coberto por teste automatizado (`a11y.test.
 | Link "Pular para o conteúdo" | `Layout.tsx` (`#conteudo`) | ✅ |
 | Navegação só por teclado e foco visível | botões e links nativos; recurso "anel de foco" | 🔍 Tab por toda tela nova |
 | Rótulo em todo campo e botão | testes usam `getByRole(..., { name })`: campo sem rótulo quebra o teste | ✅ |
-| Contraste | temas claro, escuro, alto contraste e os do Congo; recurso "contraste" | 🔍 conferir cor nova com um medidor de contraste (4,5:1) |
+| Contraste | temas claro, escuro, alto contraste e os temas próprios; recurso "contraste" | 🔍 conferir cor nova com um medidor de contraste (4,5:1) |
 | Não depender só de cor | a nota de compatibilidade vem com texto e recomendação | ✅ |
 | Daltonismo | filtros protanopia, deuteranopia, tritanopia, escala de cinza e inversão | ✅ |
 | Texto ampliável | 80% a 140% sem quebrar o layout | 🔍 conferir em 140% |

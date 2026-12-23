@@ -186,6 +186,7 @@ export interface ProfileFields {
   restrictions: string | null;
   preferredLanguage: string;
   desiredTitles: string[];
+  areas: string[];
   locations: string[];
   workModes: WorkMode[];
   entries: Entry[];
@@ -970,6 +971,51 @@ export interface ContestInput {
   validUntil: string | null;
   notes: string | null;
   stages: ContestStage[];
+  kind: ContestKind;
+  areas: string[];
+}
+
+/** Tipo da oportunidade: concurso, hackathon, bootcamp, programa de trainee ou outro programa. */
+export type ContestKind = "CONCURSO" | "HACKATHON" | "BOOTCAMP" | "TRAINEE" | "PROGRAMA";
+
+/** Área ou profissão; a árvore vem de GET /api/v1/contests/areas. */
+export interface AreaNode {
+  code: string;
+  name: string;
+  children: AreaNode[];
+}
+
+/** Valor sugerido para um campo de inscrição: vem do perfil ou do concurso, ou fica para a pessoa (value null). */
+export interface PrefillField {
+  field: string;
+  value: string | null;
+  source: "PERFIL" | "CONCURSO" | "PESSOA";
+}
+
+/** Fonte que a pessoa cadastra para acompanhar oportunidades. A frequência é em horas (de 6 a 168). */
+export interface ContestSource {
+  id: string;
+  name: string;
+  kind: ContestKind;
+  url: string;
+  frequencyHours: number;
+  enabled: boolean;
+  lastCheckedAt: string | null;
+  lastStatus: string | null;
+}
+
+export interface ContestSourceInput {
+  name: string;
+  kind: ContestKind;
+  url: string;
+  frequencyHours: number;
+  enabled?: boolean;
+}
+
+export interface ContestSourceUpdate {
+  name?: string;
+  frequencyHours?: number;
+  enabled?: boolean;
 }
 
 export interface Contest extends ContestInput {

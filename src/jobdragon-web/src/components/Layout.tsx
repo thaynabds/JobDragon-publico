@@ -32,6 +32,7 @@ const NAV = [
   { to: "/assistentes", key: "nav.assistants", icone: "✨" },
   { to: "/triagem", key: "nav.screening", icone: "📝" },
   { to: "/concursos", key: "nav.contests", icone: "🎓" },
+  { to: "/hackathons", key: "nav.hackathons", icone: "💻" },
   { to: "/ajuda", key: "nav.help", icone: "❓" },
   { to: "/configuracoes", key: "nav.settings", icone: "⚙️" },
 ] as const;

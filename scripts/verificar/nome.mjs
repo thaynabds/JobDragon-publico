@@ -34,5 +34,5 @@ check("painel com o nome e o slogan nos 3 idiomas", locales.every((t) => t.inclu
 const pdf = run("pdftotext", ["docs/resumo-jobdragon.pdf", "-"]).stdout;
 check("resumo em PDF com o nome novo e o slogan", pdf.includes("Job Dragon") && pdf.includes("Queime as etapas") && !OLD.test(pdf));
 const remote = run("git", ["remote", "get-url", "origin"]).stdout;
-check("remoto aponta para o repositório do GitHub (trocar o nome dele fica à parte)", /thaynabds\/JobDragonQuest(\.git)?\s*$/.test(remote));
+check("remoto aponta para o repositório do GitHub (trocar o nome dele fica à parte)", /thaynabds\/JobDragon(\.git)?\s*$/.test(remote));
 finish("NOME_OK");

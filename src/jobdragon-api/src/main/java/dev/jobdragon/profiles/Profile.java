@@ -1,5 +1,6 @@
 package dev.jobdragon.profiles;
 
+import dev.jobdragon.areas.AreaCatalog;
 import dev.jobdragon.common.persistence.AssignedIdEntity;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -197,6 +198,10 @@ public class Profile extends AssignedIdEntity {
     @Column(name = "title", nullable = false, length = 160)
     private List<String> desiredTitles = new ArrayList<>();
 
+    /** Áreas e profissões de interesse, separadas por vírgula (ver dev.jobdragon.areas.AreaCatalog). */
+    @Column(nullable = false, length = 1000)
+    private String areas = "";
+
     @ElementCollection
     @CollectionTable(name = "profile_location", joinColumns = @JoinColumn(name = "profile_id"))
     @OrderColumn(name = "position")
@@ -255,6 +260,7 @@ public class Profile extends AssignedIdEntity {
         this.restrictions = data.restrictions();
         this.preferredLanguage = data.preferredLanguage();
         replace(desiredTitles, data.desiredTitles());
+        this.areas = AreaCatalog.join(data.areas());
         replace(locations, data.locations());
         workModes.clear();
         workModes.addAll(data.workModes());
@@ -303,7 +309,8 @@ public class Profile extends AssignedIdEntity {
     /** Dados já validados e normalizados pelo serviço. */
     record ProfileData(String name, String objective, Seniority seniority, int minMatchScore,
             BigDecimal salaryExpectation, String salaryCurrency, String availability, String restrictions,
-            String preferredLanguage, List<String> desiredTitles, List<String> locations, Set<WorkMode> workModes,
+            String preferredLanguage, List<String> desiredTitles, List<String> areas, List<String> locations,
+            Set<WorkMode> workModes,
             List<ProfileSkill> skills, List<ProfileLanguage> languages, List<ProfileEntry> entries,
             ProfileDetails details, AutomationMode automationMode) {
     }
@@ -316,6 +323,34 @@ public class Profile extends AssignedIdEntity {
             Boolean disability, String disabilityDetails, List<String> workAuthorization,
             Set<EmploymentType> employmentTypes, List<String> excludedCompanies, List<String> includeKeywords,
             List<String> excludeKeywords, List<String> industries, List<ProfileAnswer> answers, ProfileOptions options) {
+    }
+
+    /** Campos de uma atualização parcial; null significa "não mudar". Listas de competências e idiomas ficam de fora. */
+    record ProfilePatch(String name, String objective, Seniority seniority, Integer minMatchScore, String headline,
+            String summary, String currentTitle, String city, String stateRegion, String country,
+            List<String> desiredTitles, List<String> areas, List<String> locations) {
+    }
+
+    /** Aplica só os campos informados. Texto vazio vira null, para limpar um campo opcional. */
+    void patch(ProfilePatch p, Instant now) {
+        if (p.name() != null) this.name = p.name();
+        if (p.objective() != null) this.objective = optional(p.objective());
+        if (p.seniority() != null) this.seniority = p.seniority();
+        if (p.minMatchScore() != null) this.minMatchScore = p.minMatchScore();
+        if (p.headline() != null) this.headline = optional(p.headline());
+        if (p.summary() != null) this.summary = optional(p.summary());
+        if (p.currentTitle() != null) this.currentTitle = optional(p.currentTitle());
+        if (p.city() != null) this.city = optional(p.city());
+        if (p.stateRegion() != null) this.stateRegion = optional(p.stateRegion());
+        if (p.country() != null) this.country = optional(p.country());
+        if (p.desiredTitles() != null) replace(desiredTitles, List.copyOf(p.desiredTitles()));
+        if (p.areas() != null) this.areas = AreaCatalog.join(p.areas());
+        if (p.locations() != null) replace(locations, List.copyOf(p.locations()));
+        this.updatedAt = now;
+    }
+
+    private static String optional(String value) {
+        return value == null || value.isBlank() ? null : value.strip();
     }
 
     /** Acrescenta um item confirmado pela pessoa (vindo de um certificado ou documento). */
@@ -387,6 +422,10 @@ public class Profile extends AssignedIdEntity {
 
     public List<String> getDesiredTitles() {
         return List.copyOf(desiredTitles);
+    }
+
+    public List<String> getAreas() {
+        return AreaCatalog.split(areas);
     }
 
     public List<String> getLocations() {

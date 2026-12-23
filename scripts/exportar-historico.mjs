@@ -10,7 +10,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-export const REPO = "thaynabds/JobDragonQuest";
+export const REPO = "thaynabds/JobDragon";
 const OUT = join(ROOT, "docs", "historico-issues-prs.md");
 
 function gh(args) {

@@ -4,8 +4,8 @@
 
 | Repositório | Visibilidade | O que tem |
 |---|---|---|
-| `thaynabds/JobDragonQuest` | privado | onde o trabalho acontece: issues, branches de trabalho, PRs, revisões e CI de cada PR |
-| [`thaynabds/JobDragonQuest-publico`](https://github.com/thaynabds/JobDragonQuest-publico) | público | espelho: só `main`, `develop` e as tags `vX.Y.Z`, com o mesmo conteúdo menos o código comercial e o CI rodando de novo |
+| `thaynabds/JobDragon` | privado | onde o trabalho acontece: issues, branches de trabalho, PRs, revisões e CI de cada PR |
+| [`thaynabds/JobDragon-publico`](https://github.com/thaynabds/JobDragon-publico) | público | espelho: só `main`, `develop` e as tags `vX.Y.Z`, com o mesmo conteúdo menos o código comercial e o CI rodando de novo |
 
 **Por quê.** O repositório principal guarda, fora dos arquivos versionados, anotações de trabalho e dados de teste da
 autora que não devem ser públicos. Reescrever o histórico do principal arriscaria perder rastreabilidade; por isso o

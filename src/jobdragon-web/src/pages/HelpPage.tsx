@@ -47,7 +47,7 @@ export function HelpPage() {
         <p><button type="button" className="btn btn-primary" onClick={iniciar} data-tour="refazer-guia">{rotulosDo(locale).menu}</button></p>
       </Card>
       <Card title={t("help.more")}>
-        <p><a href="https://github.com/thaynabds/JobDragonQuest-publico/issues" target="_blank" rel="noopener noreferrer">{t("help.issues")}</a></p>
+        <p><a href="https://github.com/thaynabds/JobDragon-publico/issues" target="_blank" rel="noopener noreferrer">{t("help.issues")}</a></p>
       </Card>
     </>
   );

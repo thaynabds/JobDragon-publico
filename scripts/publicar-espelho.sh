@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publica o espelho público do Job Dragon (github.com/thaynabds/JobDragonQuest-publico).
+# Publica o espelho público do Job Dragon (github.com/thaynabds/JobDragon-publico).
 #
 # O repositório principal é privado. O espelho recebe um commit novo com o conteúdo de main e develop, sem o histórico do
 # principal, e só depois de a auditoria de vazamento passar no conteúdo de cada uma. A tag mais recente vai junto.
@@ -15,7 +15,7 @@ mode="${1:-publicar}"
 case "$mode" in publicar|--verificar) ;; *) echo "Opção desconhecida: $mode" >&2; exit 1 ;; esac
 
 remote="publico"
-url="git@github.com:thaynabds/JobDragonQuest-publico.git"
+url="git@github.com:thaynabds/JobDragon-publico.git"
 git remote get-url "$remote" >/dev/null 2>&1 || git remote add "$remote" "$url"
 
 git fetch -q origin
@@ -80,5 +80,5 @@ fi
 if [[ ${#pushes[@]} -gt 0 ]]; then
   git push "$remote" "${pushes[@]}"
 fi
-echo "Espelho público atualizado: https://github.com/thaynabds/JobDragonQuest-publico"
+echo "Espelho público atualizado: https://github.com/thaynabds/JobDragon-publico"
 echo "ESPELHO_PUBLICADO_OK"

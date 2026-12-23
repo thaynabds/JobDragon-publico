@@ -25,11 +25,13 @@ import {
   type WorkMode,
   type ProfileOptions,
 } from "../api/types";
+import { AreaPicker } from "../components/AreaPicker";
 import { Button, Card, Field, InfoTip, Loading, Notice } from "../components/ui";
 import { useI18n } from "../i18n/I18nContext";
 import { isLocale, LOCALE_NAMES, LOCALES, type Locale, type MessageKey } from "../i18n/messages";
 import { countryCode, countryName, countryOptions, languageName, languageOptions } from "../utils/places";
 import { splitList } from "../utils/safe";
+import { useAsync } from "../utils/useAsync";
 import { ComprovanteDeficiencia } from "./ComprovanteDeficiencia";
 import { DocumentsSection } from "./DocumentsSection";
 import { DocumentosPessoaisSection } from "./DocumentosPessoaisSection";
@@ -52,6 +54,7 @@ const EMPTY: ProfileInput = {
   restrictions: null,
   preferredLanguage: "pt-BR",
   desiredTitles: [],
+  areas: [],
   locations: [],
   workModes: ["REMOTE"],
   skills: [],
@@ -138,6 +141,7 @@ export function ProfileEditorPage() {
     return texto !== `help.${key}` ? texto : undefined;
   };
   const [form, setForm] = useState<ProfileInput>(EMPTY);
+  const areaTree = useAsync(() => api.contestAreas().then((r) => r.data), []);
   const [lists, setLists] = useState<Record<ListField, string>>(() => Object.fromEntries(LIST_FIELDS.map((f) => [f, ""])) as Record<ListField, string>);
   const [countryText, setCountryText] = useState("");
   const [authorizationText, setAuthorizationText] = useState("");
@@ -613,6 +617,7 @@ export function ProfileEditorPage() {
 
         <Section title={t("profiles.section.search")}>
           {listField("desiredTitles", "profiles.titles")}
+          <AreaPicker label={t("contests.areas")} tree={areaTree.data ?? []} value={form.areas} onChange={(areas) => patch({ areas })} />
           {listField("locations", "profiles.locations")}
           {listField("industries", "profiles.industries")}
           {listField("includeKeywords", "profiles.includeKeywords", "profiles.keywordsHint")}

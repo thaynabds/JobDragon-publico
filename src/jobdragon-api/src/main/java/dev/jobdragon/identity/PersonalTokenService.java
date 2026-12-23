@@ -20,16 +20,20 @@ import dev.jobdragon.common.error.DomainException;
 import dev.jobdragon.common.error.NotFoundException;
 import dev.jobdragon.common.security.PersonalTokenAuthentication;
 
-/** Tokens de acesso pessoal: "jdq_" + 32 bytes aleatórios em Base64 URL. O banco guarda só o SHA-256. */
+/**
+ * Tokens de acesso pessoal: "jobdragon_" + 32 bytes aleatórios em Base64 URL. O banco guarda só o SHA-256.
+ * Tokens emitidos antes da troca de nome começam com "jdq_" e continuam válidos até serem revogados.
+ */
 @Service
 public class PersonalTokenService {
 
-    public static final String PREFIX = "jdq_";
+    public static final String PREFIX = "jobdragon_";
+    static final String LEGACY_PREFIX = "jdq_";
     static final int MAX_ACTIVE = 10;
     static final int MIN_DAYS = 1;
     static final int MAX_DAYS = 365;
     static final int DEFAULT_DAYS = 90;
-    private static final Pattern FORMAT = Pattern.compile("jdq_[A-Za-z0-9_-]{43}");
+    private static final Pattern FORMAT = Pattern.compile("(?:jobdragon|jdq)_[A-Za-z0-9_-]{43}");
     private static final Pattern NAME = Pattern.compile("[\\p{L}\\p{N} ._()-]{1,80}");
     private static final Duration TOUCH_INTERVAL = Duration.ofMinutes(5);
 
@@ -44,6 +48,13 @@ public class PersonalTokenService {
         this.users = users;
         this.audit = audit;
         this.clock = clock;
+    }
+
+    /** Vale para o prefixo atual e para o legado, que continua aceito até a revogação. */
+    public static boolean hasPersonalPrefix(String value) {
+        return value != null
+                && (value.regionMatches(true, 0, PREFIX, 0, PREFIX.length())
+                || value.regionMatches(true, 0, LEGACY_PREFIX, 0, LEGACY_PREFIX.length()));
     }
 
     public record TokenView(UUID id, String name, String prefix, Instant createdAt, Instant expiresAt, Instant lastUsedAt,

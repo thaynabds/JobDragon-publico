@@ -1,4 +1,4 @@
-// G21: instalação em um comando e conexões (MCP e Congo) sem expor o token.
+// G21: instalação em um comando e conexões (MCP) sem expor o token.
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -10,7 +10,7 @@ const SDK = join(ROOT, "src", "jobdragon-mcp", "node_modules", "@modelcontextpro
 const API = process.env.JOBDRAGON_API_URL || "http://127.0.0.1:8080";
 const mode = (path) => statSync(path).mode & 0o777;
 
-for (const script of ["instalar.sh", "conectar-congo.sh", "iniciar.sh", "configurar-local.sh"]) {
+for (const script of ["instalar.sh", "iniciar.sh", "configurar-local.sh"]) {
   check(`${script} sem erro de sintaxe`, run("bash", ["-n", join("scripts", script)]).status === 0);
 }
 const prereq = run("bash", ["scripts/instalar.sh", "--verificar"]);
@@ -40,7 +40,7 @@ const session = (await call("POST", "/api/v1/auth/register", null, {
   displayName: "Teste Instalação",
 })).body?.accessToken;
 const token = (await call("POST", "/api/v1/tokens", session, { name: "Instalação", days: 1 })).body?.value ?? "";
-check("token real criado para o teste", /^jdq_/.test(token));
+check("token real criado para o teste", /^jobdragon_/.test(token));
 
 const dir = mkdtempSync(join(tmpdir(), "jobdragon-instalacao-"));
 try {
@@ -64,7 +64,7 @@ try {
   check("JSON inválido do cliente não é sobrescrito", refused.status === 1 && readFileSync(broken, "utf8") === "{ isto não é json");
   const remote = run(process.execPath, ["scripts/conectar-mcp.mjs", "--cliente", "json", "--api", "http://evil.example.com", "--token-arquivo", tokenFile], { env });
   check("recusa API remota sem HTTPS", remote.status === 1);
-  const badToken = run(process.execPath, ["scripts/conectar-mcp.mjs", "--cliente", "json", "--token-arquivo", tokenFile], { env: { ...process.env, JOBDRAGON_TOKEN: "jdq_curto" } });
+  const badToken = run(process.execPath, ["scripts/conectar-mcp.mjs", "--cliente", "json", "--token-arquivo", tokenFile], { env: { ...process.env, JOBDRAGON_TOKEN: "jobdragon_curto" } });
   check("recusa token malformado", badToken.status === 1);
   const json = run(process.execPath, ["scripts/conectar-mcp.mjs", "--cliente", "json", "--token-arquivo", tokenFile], { env });
   check("modo json mostra o bloco sem o token", json.status === 0 && json.stdout.includes("JOBDRAGON_TOKEN_FILE") && !json.stdout.includes(token));
@@ -74,10 +74,10 @@ try {
     { env: { ...process.env, JOBDRAGON_TOKEN: `\u001b[200~ ${token} \u001b[201~` } });
   check("aceita token colado com marcadores de colagem e espaços", pasted.status === 0 && readFileSync(tokenFile, "utf8").trim() === token, pasted.stderr);
   const shortToken = run(process.execPath, ["scripts/conectar-mcp.mjs", "--cliente", "json", "--token-arquivo", tokenFile],
-    { env: { ...process.env, JOBDRAGON_TOKEN: "jdq_curto" } });
-  check("erro de token explica o problema sem mostrar o valor", shortToken.status === 1 && shortToken.stderr.includes("deveria ter 47") && !shortToken.stderr.includes("jdq_curto"));
+    { env: { ...process.env, JOBDRAGON_TOKEN: "jobdragon_curto" } });
+  check("erro de token explica o problema sem mostrar o valor", shortToken.status === 1 && shortToken.stderr.includes("deveria ter 53") && !shortToken.stderr.includes("jobdragon_curto"));
   const revoked = run(process.execPath, ["scripts/conectar-mcp.mjs", "--cliente", "json", "--token-arquivo", join(dir, "outro-token")],
-    { env: { ...process.env, JOBDRAGON_TOKEN: "jdq_" + "Z".repeat(43) } });
+    { env: { ...process.env, JOBDRAGON_TOKEN: "jobdragon_" + "Z".repeat(43) } });
   check("token que a API recusa não é salvo", revoked.status === 1 && revoked.stderr.includes("recusou o token") && !existsSync(join(dir, "outro-token")));
 
   // Claude Code falso: grava os argumentos e falha no "mcp get" quando pedido, para provar os dois caminhos.
@@ -119,19 +119,6 @@ process.exit(0);
     await client.close().catch(() => undefined);
   }
 
-  // Congo: pasta falsa com a estrutura do bot.
-  const congo = join(dir, "congo");
-  mkdirSync(join(congo, "plugins"), { recursive: true });
-  mkdirSync(join(congo, "src", "congo_discord"), { recursive: true });
-  const congoConfig = join(dir, "jobdragon-config", "congo.env");
-  const congoEnv = { ...process.env, JOBDRAGON_TOKEN: token, JOBDRAGON_DISCORD_USER_ID: "123456789012345678", JOBDRAGON_CONGO_CONFIG: congoConfig };
-  const linked = run("bash", ["scripts/conectar-congo.sh", "--congo", congo, "--sem-reiniciar"], { env: congoEnv, input: "" });
-  check("conectar-congo instala o plugin e grava a configuração", linked.status === 0 && linked.stdout.includes("CONGO_CONECTADO_OK"), linked.stderr);
-  check("plugin copiado para a pasta plugins do Congo", existsSync(join(congo, "plugins", "jobdragon.py")));
-  check("configuração do Congo com permissão 600", existsSync(congoConfig) && mode(congoConfig) === 0o600);
-  check("o token não aparece na saída do conectar-congo", !linked.stdout.includes(token));
-  const noCongo = run("bash", ["scripts/conectar-congo.sh", "--congo", join(dir, "nao-existe"), "--sem-reiniciar"], { env: congoEnv, input: "" });
-  check("conectar-congo recusa pasta que não é do Congo", noCongo.status === 1);
 } finally {
   rmSync(dir, { recursive: true, force: true });
   await call("GET", "/api/v1/tokens", session).then(async (list) => {

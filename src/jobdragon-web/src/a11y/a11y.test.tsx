@@ -1,4 +1,4 @@
-// RF28: central de acessibilidade com temas e filtros de cor do Congo Grey Parrot, sem carregar script externo.
+// RF28: central de acessibilidade com temas e filtros de cor próprios, sem carregar script externo.
 // Os testes leem o código real (index.html, App.tsx e o widget instalado), para o teste falhar se alguém trocar isso.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -29,9 +29,8 @@ describe("RF28: central de acessibilidade", () => {
     expect(codigo).not.toMatch(/\.src\s*=\s*['"]https?:\/\//);
   });
 
-  it("traz as paletas do Congo Grey Parrot", () => {
+  it("traz as paletas de tema", () => {
     const codigo = readFileSync(WIDGET, "utf8");
-    expect(codigo).toMatch(/Congo Grey Parrot/);
     const paletas = codigo.split("\n").filter((linha) => /bg: '#[0-9a-fA-F]{6}'/.test(linha));
     expect(paletas.length).toBeGreaterThanOrEqual(2);
   });

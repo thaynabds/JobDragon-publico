@@ -100,6 +100,12 @@ inclusive endereços específicos dados pela pessoa.
    - **Falha na leitura:** PDF digitalizado sem texto ou página fora do ar. A pessoa é avisada de que aquele documento
      **não foi lido**, para que a ausência de aviso nunca seja entendida como "não foi chamada".
 
+## 5b. Fontes que a pessoa cadastra
+
+A pessoa cadastra as páginas que quer acompanhar (concursos, hackathons, bootcamps, trainees e programas), escolhe a frequência de verificação em horas (de 6 a 168) e pode pausar ou excluir cada uma. Pelo painel isso fica em "Fontes que você acompanha", nas páginas de concursos e de hackathons. Pelo MCP há `jobdragon_fontes_concursos_listar`, `jobdragon_fontes_concursos_cadastrar` e `jobdragon_fontes_concursos_atualizar`; pausar é `ativa: false`. Não há exclusão pelo MCP, por regra de segurança.
+
+Situação atual: a frequência e a pausa já são guardadas, mas **a busca automática nessas fontes ainda não está ligada**. O painel mostra esse aviso. A busca de concursos, hackathons e bootcamps abertos que combinem com o perfil ainda não existe.
+
 ## 6. Limites e segurança
 
 | Risco | Medida |

@@ -80,7 +80,7 @@ public class DataExportService {
         }
         Path path = null;
         try {
-            path = Files.createTempFile("jdq-export-", ".zip");
+            path = Files.createTempFile("jobdragon-export-", ".zip");
             path.toFile().deleteOnExit();
             int files;
             try (ZipOutputStream zip = new ZipOutputStream(new BufferedOutputStream(Files.newOutputStream(path)), StandardCharsets.UTF_8)) {

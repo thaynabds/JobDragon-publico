@@ -39,7 +39,7 @@ const vite = readFileSync(join(ROOT, "src/jobdragon-web/vite.config.ts"), "utf8"
 check("o painel sobe na porta que o README diz", /5173/.test(vite) || !/port:/.test(vite));
 
 if (commands) {
-  const work = mkdtempSync(join(tmpdir(), "jdq-readme-"));
+  const work = mkdtempSync(join(tmpdir(), "jobdragon-readme-"));
   try {
     const cloned = run("git", ["clone", "--depth", "1", "-q", commands.url, commands.dir], { cwd: work, timeout: 300_000 });
     check("o git clone do README funciona", cloned.status === 0, cloned.stderr.slice(-300));

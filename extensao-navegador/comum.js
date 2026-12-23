@@ -13,10 +13,10 @@ export function apiValida(texto) {
   }
 }
 
-/** Token pessoal do Job Dragon: prefixo jdq_ e só caracteres seguros. */
+/** Token pessoal do Job Dragon: prefixo jobdragon_ e só caracteres seguros. */
 export function tokenValido(texto) {
   const token = String(texto ?? "").trim();
-  return /^jdq_[A-Za-z0-9_-]{20,200}$/.test(token) ? token : null;
+  return /^(jobdragon|jdq)_[A-Za-z0-9_-]{20,200}$/.test(token) ? token : null;
 }
 
 /** Só páginas http(s) podem ser enviadas (nada de chrome://, file:// ou páginas internas). */

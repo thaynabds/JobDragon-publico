@@ -34,7 +34,7 @@ class ResumeAnalyzerTest {
 
     private static ProfileResponse profile(String headline, String summary, String linkedin, List<String> desired, List<SkillView> skills,
             List<LanguageView> languages, List<EntryDto> entries) {
-        return new ProfileResponse(null, "Perfil", null, null, 60, null, null, null, null, null, desired, List.of(), null, skills, languages,
+        return new ProfileResponse(null, "Perfil", null, null, 60, null, null, null, null, null, desired, List.of(), List.of(), null, skills, languages,
                 entries, headline, summary, null, null, null, null, null, null, null, null, null, null, null, linkedin, null, null, null,
                 null, null, null, null, null, null, null, null, null, List.of(), null, null, 0, null, null);
     }

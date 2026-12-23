@@ -24,6 +24,12 @@ Esta é a pesquisa de viabilidade de 05/11/2026. Nenhuma destas integrações es
 | Glassdoor | ❌ automático | API fechada para novos parceiros. Entrada: link | — |
 | Páginas de carreira (Amazon, Avanade, CI&T, Accenture...) | ⚠️ | Primeiro identificar o ATS da empresa (muitas usam Greenhouse, Lever, Workday ou SmartRecruiters) e usar a API pública dele. Sem ATS conhecido: monitorar a página respeitando o `robots.txt`, com frequência baixa | Cadastro em "Empresas Monitoradas" |
 
+## Concursos, hackathons, bootcamps e programas
+
+- **Fontes que a pessoa cadastra:** páginas públicas (http ou https, sem endereços internos), com frequência de 6 a 168 horas, pausa e exclusão. Pelo painel e pelo MCP (`jobdragon_fontes_concursos_*`). Detalhes em [concursos.md](concursos.md), seção 5b.
+- **Situação:** a frequência e a pausa já ficam guardadas. **A busca automática nessas fontes ainda não está ligada.** Quando estiver, cada leitura deve conferir o destino de novo, para não seguir um nome de domínio que tenha passado a apontar para um endereço interno.
+- **Não há coleta de vagas nem de inscrições:** a pessoa é quem se inscreve.
+
 ## Redes sociais
 
 | Rede | Situação | Detalhe |
@@ -55,23 +61,6 @@ Os tokens OAuth serão guardados cifrados (AES-GCM, chave fora do banco). Senha 
 ## Candidatura automática
 
 Envio automático de formulário só em ambiente autorizado. O primeiro alvo previsto é um formulário de teste próprio (critério 21.7). Em ATS reais, a regra é preencher, pausar para revisão e enviar só com a política de autonomia permitindo, parando em qualquer CAPTCHA ou MFA. Os termos de cada plataforma precisam ser conferidos antes de ligar o envio automático nela.
-
-## Congo Grey Parrot (Discord)
-
-O plugin `integrations/congo/jobdragon.py` roda dentro do bot de Discord do Congo Grey Parrot e usa a API do Job Dragon com um token pessoal.
-
-| Item | Como funciona |
-|---|---|
-| Instalação | `scripts/conectar-congo.sh` copia o plugin para `congo-grey-parrot-discord/plugins/` e grava `~/.config/jobdragon/congo.env` (permissão 600). O histórico do repositório do Congo não muda |
-| Ativação | No Discord: `/funcoes ativar jobdragon`. Plugins do Congo começam desligados |
-| Comandos | `/jobdragon resumo`, `/jobdragon avisos`, `/jobdragon pendencias`. Só na conversa privada (DM) com o bot: o comando não aparece nos servidores. Só a dona configurada recebe resposta |
-| Avisos | A cada 60 s (mínimo 30), os avisos recentes com o canal "sistema" ligado, ainda não lidos nem adiados, viram mensagem direta, uma vez cada, mesmo que o painel aberto já tenha mostrado o pop-up. Na primeira execução só marca a hora de início, sem mandar avisos antigos |
-| Privacidade | Respeita "esconder empresa e cargo"; mensagens sem menções (`allowed_mentions` vazio) e cortadas em 1800 caracteres |
-| Segurança | API só local por HTTP ou HTTPS, sem redirecionamento, resposta limitada a 1 MiB; o token nunca aparece em mensagem, log ou erro; configuração com permissão frouxa é recusada |
-| Custo | Nenhum: Discord e Congo são gratuitos |
-
-Testes: `python3 -m unittest discover -s integrations/congo -p 'test_*.py'` (o teste do `setup()` com o discord.py roda com o Python do ambiente do Congo).
-
 
 ## E-mail pela IA ligada por MCP
 

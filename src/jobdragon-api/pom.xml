@@ -17,6 +17,8 @@
 	<properties>
 		<java.version>21</java.version>
 		<bouncycastle.version>1.87</bouncycastle.version>
+		<!-- Tomcat 11.0.27 tem a vulnerabilidade crítica GHSA-hjgg-fgrg-v37h (corrigida em 11.0.29). -->
+		<tomcat.version>11.0.29</tomcat.version>
 		<jacoco.version>0.8.16</jacoco.version>
 		<!-- Pacotes críticos: cobertura mínima de linhas exigida no build (RNF-03). -->
 		<coverage.minimum>0.80</coverage.minimum>

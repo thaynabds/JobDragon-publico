@@ -8,13 +8,13 @@ export interface Config {
 
 export class ConfigError extends Error {}
 
-const TOKEN = /^jdq_[A-Za-z0-9_-]{43}$/;
+const TOKEN = /^(jobdragon|jdq)_[A-Za-z0-9_-]{43}$/;
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
 /**
  * JOBDRAGON_API_URL: padrão http://127.0.0.1:8080. Só aceita a própria máquina por HTTP; um servidor remoto exige HTTPS
  * e JOBDRAGON_ALLOW_REMOTE=1, para um prompt malicioso não conseguir mandar o token para outro lugar.
- * JOBDRAGON_TOKEN: token de acesso pessoal criado em Configurações no painel (jdq_…).
+ * JOBDRAGON_TOKEN: token de acesso pessoal criado em Configurações no painel (jobdragon_…).
  * JOBDRAGON_TOKEN_FILE: alternativa recomendada, caminho de um arquivo com o token (permissão 600). Assim a configuração
  * do cliente de IA guarda só o caminho, nunca o token.
  */

@@ -25,7 +25,7 @@ const work = git("log", "--no-merges", "--format=%B%x1e", "v0.1.0..origin/main")
 const bad = work.filter((message) => problems(message).length > 0).map((message) => message.split("\n")[0]);
 check(`commits seguem Conventional Commits e citam a issue (${work.length} commits)`, work.length > 0 && bad.length === 0, bad.join(" | "));
 
-const prs = run("gh", ["pr", "list", "-R", "thaynabds/JobDragonQuest", "--state", "merged", "--limit", "1000", "--json", "number,baseRefName,headRefName,body"]);
+const prs = run("gh", ["pr", "list", "-R", "thaynabds/JobDragon", "--state", "merged", "--limit", "1000", "--json", "number,baseRefName,headRefName,body"]);
 const merged = prs.status === 0 ? JSON.parse(prs.stdout) : [];
 const features = merged.filter((pr) => pr.baseRefName === "develop");
 // PRs de trabalho saem de feature/issue-NN ou fix/issue-NN (dois antigos usaram docs/ e chore/) e fecham a issue. As voltas da main para a develop depois de

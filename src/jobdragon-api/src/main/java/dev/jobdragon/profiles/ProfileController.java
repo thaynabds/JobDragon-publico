@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import dev.jobdragon.common.security.CurrentUser;
 import dev.jobdragon.profiles.ProfileDtos.EntryDto;
+import dev.jobdragon.profiles.ProfileDtos.ProfilePatchRequest;
 import dev.jobdragon.profiles.ProfileDtos.ProfileRequest;
 import dev.jobdragon.profiles.ProfileDtos.ProfileResponse;
 import dev.jobdragon.profiles.ProfileDtos.ProfileSummary;
@@ -52,6 +54,11 @@ class ProfileController {
     @PostMapping("/{id}/entries")
     ProfileResponse appendEntry(@PathVariable UUID id, @Valid @RequestBody EntryDto entry) {
         return profiles.appendEntry(currentUser.id(), id, entry);
+    }
+
+    @PatchMapping("/{id}")
+    ProfileResponse patch(@PathVariable UUID id, @Valid @RequestBody ProfilePatchRequest body) {
+        return profiles.patch(currentUser.id(), id, body);
     }
 
     @PutMapping("/{id}")

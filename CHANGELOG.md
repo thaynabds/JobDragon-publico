@@ -1,19 +1,30 @@
 # Changelog
 
-Todas as mudanças relevantes do JobDragonQuest. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
+Todas as mudanças relevantes do JobDragon. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e as versões seguem o [SemVer 2.0.0](https://semver.org/lang/pt-BR/). Os números entre parênteses são as issues do
 repositório principal; a lista completa está em [docs/historico-issues-prs.md](docs/historico-issues-prs.md).
 
 ## [Não lançado]
 
 ### Adicionado
+- Edição parcial de perfil (`PATCH /api/v1/profiles/{id}`) e ferramenta MCP `jobdragon_perfil_atualizar`: muda só os campos enviados, sem apagar competências, idiomas ou experiências (#451).
 - Painel completo em 13 idiomas, logado e deslogado: menu, admin, equipe, pagamentos, chat, consentimento, textos legais, quadro, tutorial e apresentação. Traduções de máquina, sujeitas a revisão de falantes nativos (#434).
 - Carreira: análise do currículo do perfil, com pontos fortes, pontos fracos e áreas sugeridas, a partir só dos dados da própria conta (#256).
+- Concursos e programas: tipo (concurso, hackathon, bootcamp, trainee ou programa), árvore de áreas e profissões com seleção múltipla em qualquer nível, filtros por tipo e área, e valores do perfil para a página de inscrição. Campos sensíveis (CPF, RG, senha, código de inscrição, dados bancários, pagamento, aceite e CAPTCHA) nunca são preenchidos pelo sistema (#443).
+- Servidor MCP: `jobdragon_areas_listar`, `jobdragon_concurso_criar`, `jobdragon_concurso_preencher`, `jobdragon_concurso_atualizar` e `jobdragon_concurso_verificar` (#443).
+
+### Alterado
+- Projeto renomeado de JobDragonQuest para JobDragon (#441). Tokens pessoais novos começam com `jobdragon_`; os `jdq_` já emitidos continuam válidos até serem revogados. O cookie de lembrete passou a se chamar `jobdragon_remember`, então quem marcou "permanecer conectado" precisa entrar de novo uma vez.
+- Migração V26 (só PostgreSQL) recria o gatilho que torna a auditoria só de inclusão, agora com o nome novo. A V18_1 não foi alterada (#441).
 
 ### Corrigido
 - Cabeçalho da página inicial: rótulo e caixa do idioma alinhados com "Entrar" e o botão de teste (#434).
 - Formulários em árabe e urdu: o botão "i" de ajuda não cobre mais o rótulo do campo (#434).
 - Apresentação: prints dos 13 idiomas com a interface e os dados de exemplo na língua escolhida (#434).
+
+### Segurança
+- Tomcat 11.0.29 contra GHSA-hjgg-fgrg-v37h, vulnerabilidade crítica (#445).
+- hono 4.13.26 contra GHSA-fchq-xxfc-3c5m (#446).
 
 ## [1.6.1] - 2026-12-17
 
@@ -194,7 +205,7 @@ Versão marcada sem mudanças de código em relação à 1.0.1.
 ## [0.8.4] - 2026-11-12
 
 ### Adicionado
-- Envio com um clique a partir do JobDragonQuest: a extensão preenche a candidatura, confere os campos e envia só depois da confirmação da pessoa. Para com CAPTCHA ou campo sensível vazio. O envio é registrado na candidatura com data, hora e o endereço para conferir (`POST /api/v1/assist/submitted`) (#242).
+- Envio com um clique a partir do JobDragon: a extensão preenche a candidatura, confere os campos e envia só depois da confirmação da pessoa. Para com CAPTCHA ou campo sensível vazio. O envio é registrado na candidatura com data, hora e o endereço para conferir (`POST /api/v1/assist/submitted`) (#242).
 
 ## [0.8.3] - 2026-11-12
 
@@ -220,8 +231,8 @@ Versão marcada sem mudanças de código em relação à 1.0.1.
 
 ### Adicionado
 - A visão geral mostra "O que você pode fazer aqui", com atalho para cada função do painel: vagas, candidaturas, fontes, perfil e currículo, preparar candidatura, chat com a IA, mercado, triagem, concursos e revisão (#223).
-- Atalho **JobDragonQuest** no menu de aplicativos (Linux) ou em Aplicativos (macOS), criado por `scripts/instalar-atalho.sh`: liga o que estiver desligado e abre o painel no navegador, sem terminal (#222).
-- Chat com a IA dentro do painel, em Assistentes: a pessoa escolhe Ollama no próprio computador (gratuito), Anthropic ou OpenAI com a chave dela, e a IA usa as mesmas ferramentas do servidor MCP. Toda alteração pede permissão antes; a chave vai direto do navegador ao provedor e o JobDragonQuest não a recebe (#221).
+- Atalho **JobDragon** no menu de aplicativos (Linux) ou em Aplicativos (macOS), criado por `scripts/instalar-atalho.sh`: liga o que estiver desligado e abre o painel no navegador, sem terminal (#222).
+- Chat com a IA dentro do painel, em Assistentes: a pessoa escolhe Ollama no próprio computador (gratuito), Anthropic ou OpenAI com a chave dela, e a IA usa as mesmas ferramentas do servidor MCP. Toda alteração pede permissão antes; a chave vai direto do navegador ao provedor e o JobDragon não a recebe (#221).
 
 ## [0.7.3] - 2026-11-10
 
@@ -233,7 +244,7 @@ Versão marcada sem mudanças de código em relação à 1.0.1.
 - Avisos com endereço para agir e texto completo; o painel conta avaliações comportamentais pendentes como testes (#221).
 
 ### Alterado
-- O assistente de e-mail pelo MCP extrai empresa, cargo, link, plataforma, etapa, próxima ação e prazo de cada e-mail, lê o link da vaga para confirmar os dados e registra no JobDragonQuest (#221).
+- O assistente de e-mail pelo MCP extrai empresa, cargo, link, plataforma, etapa, próxima ação e prazo de cada e-mail, lê o link da vaga para confirmar os dados e registra no JobDragon (#221).
 
 ### Corrigido
 - Colunas do quadro de candidaturas dividem a largura da tela; a coluna Reprovada não fica mais cortada (#214).
@@ -675,7 +686,7 @@ Marco de versão, sem commits próprios em relação à tag anterior.
 - Merge remote-tracking branch 'origin/develop' into feature/issue-221-chat-ia
 - feat(web): visão geral mostra o que dá para fazer no painel (#223)
 - test(e2e): espera a renovação de sessão antes de navegar de novo (#216)
-- feat(scripts): atalho para abrir o JobDragonQuest sem terminal (#222)
+- feat(scripts): atalho para abrir o JobDragon sem terminal (#222)
 - feat(web): chat com a IA escolhida pela pessoa dentro do painel (#221)
 - feat(mcp): regras do assistente exportadas para o chat do painel (#221)
 
@@ -762,10 +773,10 @@ Marco de versão, sem commits próprios em relação à tag anterior.
 - Servidor MCP (#58) e instalação em um comando com conexão do MCP (#59).
 - README com prompt pronto para IA (#54) e nova logo (#61).
 - Painel em português, inglês e espanhol com idiomas automatizados (#63).
-- Central de acessibilidade (#64) e plugin do Congo Grey Parrot para o Discord (#65, #92, #94).
+- Central de acessibilidade (#64).
 
 ### Alterado
-- O projeto passa a se chamar JobDragonQuest (#83).
+- O projeto passa a se chamar JobDragon (#83).
 
 ## [0.2.1] - 2026-11-06
 
@@ -792,46 +803,46 @@ Marco de versão, sem commits próprios em relação à tag anterior.
 - Núcleo da API: contas, perfis, vagas, compatibilidade, candidaturas de qualquer origem, Kanban, pendências e auditoria,
   rodando no PostgreSQL local.
 
-[Não lançado]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v1.6.1...develop
-[1.6.1]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v1.6.0...v1.6.1
-[1.6.0]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v1.5.3...v1.6.0
-[0.6.2]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.6.1...v0.6.2
-[0.6.1]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.6.0...v0.6.1
-[0.6.0]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.5.1...v0.6.0
-[0.5.1]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.5.0...v0.5.1
-[0.5.0]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.4.2...v0.5.0
-[0.4.2]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.4.1...v0.4.2
-[0.4.1]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.4.0...v0.4.1
-[0.4.0]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.3.2...v0.4.0
-[0.3.2]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.3.1...v0.3.2
-[0.3.1]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.3.0...v0.3.1
-[1.5.3]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v1.5.2...v1.5.3
-[1.5.2]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v1.5.1...v1.5.2
-[1.5.1]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v1.5.0...v1.5.1
-[1.5.0]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v1.4.4...v1.5.0
-[1.4.4]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v1.4.3...v1.4.4
-[1.4.3]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v1.4.2...v1.4.3
-[1.4.2]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v1.4.1...v1.4.2
-[1.4.1]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v1.4.0...v1.4.1
-[1.4.0]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v1.3.1...v1.4.0
-[1.3.1]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v1.3.0...v1.3.1
-[1.3.0]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v1.2.0...v1.3.0
-[1.2.0]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v1.1.0...v1.2.0
-[1.1.0]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v1.0.1...v1.1.0
-[1.0.1]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v1.0.0...v1.0.1
-[1.0.0]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.9.1...v1.0.0
-[0.9.1]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.9.0...v0.9.1
-[0.9.0]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.8.4...v0.9.0
-[0.8.4]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.8.3...v0.8.4
-[0.8.3]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.8.2...v0.8.3
-[0.8.2]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.8.1...v0.8.2
-[0.8.1]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.8.0...v0.8.1
-[0.8.0]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.7.3...v0.8.0
-[0.7.3]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.7.2...v0.7.3
-[0.7.2]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.7.1...v0.7.2
-[0.7.1]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.7.0...v0.7.1
-[0.7.0]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.6.2...v0.7.0
-[0.3.0]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.2.1...v0.3.0
-[0.2.1]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.2.0...v0.2.1
-[0.2.0]: https://github.com/thaynabds/JobDragonQuest-publico/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/thaynabds/JobDragonQuest-publico/releases/tag/v0.1.0
+[Não lançado]: https://github.com/thaynabds/JobDragon-publico/compare/v1.6.1...develop
+[1.6.1]: https://github.com/thaynabds/JobDragon-publico/compare/v1.6.0...v1.6.1
+[1.6.0]: https://github.com/thaynabds/JobDragon-publico/compare/v1.5.3...v1.6.0
+[0.6.2]: https://github.com/thaynabds/JobDragon-publico/compare/v0.6.1...v0.6.2
+[0.6.1]: https://github.com/thaynabds/JobDragon-publico/compare/v0.6.0...v0.6.1
+[0.6.0]: https://github.com/thaynabds/JobDragon-publico/compare/v0.5.1...v0.6.0
+[0.5.1]: https://github.com/thaynabds/JobDragon-publico/compare/v0.5.0...v0.5.1
+[0.5.0]: https://github.com/thaynabds/JobDragon-publico/compare/v0.4.2...v0.5.0
+[0.4.2]: https://github.com/thaynabds/JobDragon-publico/compare/v0.4.1...v0.4.2
+[0.4.1]: https://github.com/thaynabds/JobDragon-publico/compare/v0.4.0...v0.4.1
+[0.4.0]: https://github.com/thaynabds/JobDragon-publico/compare/v0.3.2...v0.4.0
+[0.3.2]: https://github.com/thaynabds/JobDragon-publico/compare/v0.3.1...v0.3.2
+[0.3.1]: https://github.com/thaynabds/JobDragon-publico/compare/v0.3.0...v0.3.1
+[1.5.3]: https://github.com/thaynabds/JobDragon-publico/compare/v1.5.2...v1.5.3
+[1.5.2]: https://github.com/thaynabds/JobDragon-publico/compare/v1.5.1...v1.5.2
+[1.5.1]: https://github.com/thaynabds/JobDragon-publico/compare/v1.5.0...v1.5.1
+[1.5.0]: https://github.com/thaynabds/JobDragon-publico/compare/v1.4.4...v1.5.0
+[1.4.4]: https://github.com/thaynabds/JobDragon-publico/compare/v1.4.3...v1.4.4
+[1.4.3]: https://github.com/thaynabds/JobDragon-publico/compare/v1.4.2...v1.4.3
+[1.4.2]: https://github.com/thaynabds/JobDragon-publico/compare/v1.4.1...v1.4.2
+[1.4.1]: https://github.com/thaynabds/JobDragon-publico/compare/v1.4.0...v1.4.1
+[1.4.0]: https://github.com/thaynabds/JobDragon-publico/compare/v1.3.1...v1.4.0
+[1.3.1]: https://github.com/thaynabds/JobDragon-publico/compare/v1.3.0...v1.3.1
+[1.3.0]: https://github.com/thaynabds/JobDragon-publico/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/thaynabds/JobDragon-publico/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/thaynabds/JobDragon-publico/compare/v1.0.1...v1.1.0
+[1.0.1]: https://github.com/thaynabds/JobDragon-publico/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/thaynabds/JobDragon-publico/compare/v0.9.1...v1.0.0
+[0.9.1]: https://github.com/thaynabds/JobDragon-publico/compare/v0.9.0...v0.9.1
+[0.9.0]: https://github.com/thaynabds/JobDragon-publico/compare/v0.8.4...v0.9.0
+[0.8.4]: https://github.com/thaynabds/JobDragon-publico/compare/v0.8.3...v0.8.4
+[0.8.3]: https://github.com/thaynabds/JobDragon-publico/compare/v0.8.2...v0.8.3
+[0.8.2]: https://github.com/thaynabds/JobDragon-publico/compare/v0.8.1...v0.8.2
+[0.8.1]: https://github.com/thaynabds/JobDragon-publico/compare/v0.8.0...v0.8.1
+[0.8.0]: https://github.com/thaynabds/JobDragon-publico/compare/v0.7.3...v0.8.0
+[0.7.3]: https://github.com/thaynabds/JobDragon-publico/compare/v0.7.2...v0.7.3
+[0.7.2]: https://github.com/thaynabds/JobDragon-publico/compare/v0.7.1...v0.7.2
+[0.7.1]: https://github.com/thaynabds/JobDragon-publico/compare/v0.7.0...v0.7.1
+[0.7.0]: https://github.com/thaynabds/JobDragon-publico/compare/v0.6.2...v0.7.0
+[0.3.0]: https://github.com/thaynabds/JobDragon-publico/compare/v0.2.1...v0.3.0
+[0.2.1]: https://github.com/thaynabds/JobDragon-publico/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/thaynabds/JobDragon-publico/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/thaynabds/JobDragon-publico/releases/tag/v0.1.0

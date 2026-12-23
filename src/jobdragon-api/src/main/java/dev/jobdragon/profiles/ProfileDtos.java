@@ -32,6 +32,27 @@ public final class ProfileDtos {
     private ProfileDtos() {
     }
 
+    /**
+     * Atualização parcial: só os campos enviados mudam (null = manter). Texto vazio limpa o campo opcional.
+     * Competências, idiomas e experiências não entram aqui, para não serem apagados por engano.
+     */
+    public record ProfilePatchRequest(
+            @NotNull Long version,
+            @Pattern(regexp = ".*\\S.*") @Size(max = 120) String name,
+            @Size(max = 4000) String objective,
+            Seniority seniority,
+            @Min(0) @Max(100) Integer minMatchScore,
+            @Size(max = 220) String headline,
+            @Size(max = 4000) String summary,
+            @Size(max = 160) String currentTitle,
+            @Size(max = 120) String city,
+            @Size(max = 120) String stateRegion,
+            @Pattern(regexp = "[A-Z]{2}|") String country,
+            @Size(max = 10) List<@NotBlank @Size(max = 160) String> desiredTitles,
+            @Size(max = 30) List<@NotBlank @Size(max = 40) String> areas,
+            @Size(max = 20) List<@NotBlank @Size(max = 160) String> locations) {
+    }
+
     public record ProfileRequest(
             @NotBlank @Size(max = 120) String name,
             @Size(max = 4000) String objective,
@@ -43,6 +64,7 @@ public final class ProfileDtos {
             @Size(max = 2000) String restrictions,
             @Pattern(regexp = "[a-z]{2,3}(-[A-Z]{2})?") String preferredLanguage,
             @Size(max = 10) List<@NotBlank @Size(max = 160) String> desiredTitles,
+            @Size(max = 30) List<@NotBlank @Size(max = 40) String> areas,
             @Size(max = 20) List<@NotBlank @Size(max = 160) String> locations,
             @Size(max = 3) Set<@NotNull WorkMode> workModes,
             @Size(max = 100) List<@Valid @NotNull SkillDto> skills,
@@ -137,8 +159,8 @@ public final class ProfileDtos {
     public record ProfileResponse(
             UUID id, String name, String objective, Seniority seniority, int minMatchScore,
             BigDecimal salaryExpectation, String salaryCurrency, String availability, String restrictions,
-            String preferredLanguage, List<String> desiredTitles, List<String> locations, Set<WorkMode> workModes,
-            List<SkillView> skills, List<LanguageView> languages, List<EntryDto> entries,
+            String preferredLanguage, List<String> desiredTitles, List<String> areas, List<String> locations,
+            Set<WorkMode> workModes, List<SkillView> skills, List<LanguageView> languages, List<EntryDto> entries,
             String headline, String summary, String currentTitle, String city, String stateRegion, String country,
             Boolean requiresSponsorship, Boolean willingToRelocate, TravelAvailability travelAvailability,
             Integer noticePeriodDays, LocalDate availableFrom, BigDecimal currentSalary, SalaryPeriod salaryPeriod,
@@ -152,7 +174,7 @@ public final class ProfileDtos {
             Profile.ProfileDetails d = p.getDetails();
             return new ProfileResponse(p.getId(), p.getName(), p.getObjective(), p.getSeniority(), p.getMinMatchScore(),
                     p.getSalaryExpectation(), p.getSalaryCurrency(), p.getAvailability(), p.getRestrictions(),
-                    p.getPreferredLanguage(), p.getDesiredTitles(), p.getLocations(), p.getWorkModes(),
+                    p.getPreferredLanguage(), p.getDesiredTitles(), p.getAreas(), p.getLocations(), p.getWorkModes(),
                     p.getSkills().stream().map(s -> new SkillView(s.getName(), s.getLevel(), s.getExpYears(),
                             s.getExpMonths(), s.getExpDays(), s.getYears(), s.isShowInResume())).toList(),
                     p.getLanguages().stream().map(l -> new LanguageView(l.getCode(), l.getLevel(), l.isShowInResume())).toList(),
