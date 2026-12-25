@@ -20,6 +20,7 @@
 | [roadmap.md](roadmap.md) | Situação de cada critério e próximas entregas |
 | [governanca.md](governanca.md) | Repositório principal × espelho público, Git Flow e como auditar o processo |
 | [historico-issues-prs.md](historico-issues-prs.md) | Histórico exportado de issues e PRs do repositório principal |
+| [concursos.md](concursos.md) | Concursos públicos acompanhados pelo painel: regras, fontes e o que a pessoa precisa conferir |
 | [resumo-jobdragon.pdf](resumo-jobdragon.pdf) | Resumo do projeto em PDF |
 
 Fora desta pasta: [README](../README.md) (também em [inglês](../README.en.md) e [espanhol](../README.es.md)),

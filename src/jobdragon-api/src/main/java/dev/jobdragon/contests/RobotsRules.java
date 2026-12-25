@@ -1,12 +1,26 @@
 package dev.jobdragon.contests;
 
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+
+import dev.jobdragon.common.error.DomainException;
+import dev.jobdragon.jobs.link.SafeWebFetcher;
 
 /** Leitura simples do robots.txt: regras Disallow do grupo "*", por prefixo do caminho. */
 final class RobotsRules {
 
     private RobotsRules() {
+    }
+
+    static boolean allowedBy(SafeWebFetcher fetcher, URI uri) {
+        try {
+            byte[] data = fetcher.fetchBytes(uri.resolve("/robots.txt"), 256 * 1024);
+            return allows(new String(data, StandardCharsets.UTF_8), uri.getRawPath());
+        } catch (DomainException | NullPointerException ex) {
+            return true; // Sem robots.txt legível, não há regra a respeitar.
+        }
     }
 
     static boolean allows(String robots, String path) {

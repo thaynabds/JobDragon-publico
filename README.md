@@ -8,17 +8,17 @@
 
 > Idioma: **Português** | [English](README.en.md) | [Español](README.es.md)
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.6.1-7c3aed)](https://github.com/thaynabds/JobDragonQuest-publico/releases/tag/v1.6.1)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.7.0-7c3aed)](https://github.com/thaynabds/JobDragon-publico/releases/tag/v1.7.0)
 [![Licença](https://img.shields.io/badge/licen%C3%A7a-todos%20os%20direitos%20reservados-6b7280)](#licença)
-[![CI](https://github.com/thaynabds/JobDragonQuest-publico/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/thaynabds/JobDragonQuest-publico/actions/workflows/ci.yml)
-[![Testes](https://img.shields.io/badge/testes-559%20passando%20(API%20326%20%2B%20painel%20159%20%2B%20MCP%2042%20%2B%20Congo%2012%20%2B%20extens%C3%A3o%2014)-16a34a)](#qualidade-e-segurança)
+[![CI](https://github.com/thaynabds/JobDragon-publico/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/thaynabds/JobDragon-publico/actions/workflows/ci.yml)
+[![Testes](https://img.shields.io/badge/testes-625%20passando%20(API%20374%20%2B%20painel%20180%20%2B%20MCP%2056%20%2B%20extens%C3%A3o%2015)-16a34a)](#qualidade-e-segurança)
 [![Java](https://img.shields.io/badge/Java-21-ea580c)](src/jobdragon-api)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-16a34a)](src/jobdragon-api)
 [![React](https://img.shields.io/badge/React-19-0891b2)](src/jobdragon-web)
 
 **Plataforma de busca de emprego no ar em [jobdragon.works](https://jobdragon.works): encontra vagas, mostra a compatibilidade e se candidata por você, no Brasil e no exterior.**
 
-**Autora:** [Thayná Batista da Silva](https://github.com/thaynabds) · **Repositório:** [público](https://github.com/thaynabds/JobDragonQuest-publico) · **Versão:** 1.6.1
+**Autora:** [Thayná Batista da Silva](https://github.com/thaynabds) · **Repositório:** [público](https://github.com/thaynabds/JobDragon-publico) · **Versão:** 1.7.0
 
 ## Usar agora
 
@@ -43,8 +43,8 @@ O Job Dragon junta tudo numa central única e explicável:
 | Área | O que faz |
 |---|---|
 | Currículo e carreira | Prévia em tempo real, escolha do que aparece, download em Word, assistentes de carreira e chat com a IA dentro do painel (Ollama gratuito no seu computador, ou Anthropic/OpenAI com a sua chave), além da IA ligada por MCP e base de perguntas de triagem |
-| Concursos | Etapas e prazos, páginas oficiais vigiadas, leitura de PDFs, possíveis menções por nome e inscrição e aviso quando um documento não pôde ser lido |
-| Idiomas | Busca em português, inglês e espanhol; painel completo nesses três e telas principais em francês, italiano, chinês, japonês, hindi, árabe, bengali, russo e indonésio |
+| Concursos e programas | Concursos, hackathons, bootcamps, trainees e programas com etapas e prazos, busca automática de inscrições nas fontes que você cadastrar, filtrada pela área do perfil, páginas oficiais vigiadas, leitura de PDFs, possíveis menções por nome, árvore de áreas e profissões (TI, administração, educação, saúde, veterinária e correlatas) com seleção em qualquer nível, filtros por tipo e área, valores do perfil para a página de inscrição (CPF, senha, código de inscrição, dados bancários, pagamento, aceite e CAPTCHA ficam sempre para a pessoa preencher) e aviso quando um documento não pôde ser lido |
+| Idiomas | Busca em português, inglês e espanhol; painel completo em 13 idiomas: português, inglês, espanhol, francês, italiano, chinês, japonês, russo, árabe, bengali, hindi, indonésio e urdu |
 | Documentos | Currículos com versão, cartas, certificados e anexos de candidatura (até 5 MB, tipo conferido pelo conteúdo, só a sua conta vê). Atualize o currículo mandando um certificado em PDF, um Word, um link ou uma foto: o texto é lido no seu computador (PDF com Apache PDFBox, foto com Tesseract se instalado ou pela sua IA) e vira uma proposta de item que você confere antes de entrar no perfil |
 | Currículo e carreira | Currículo do perfil, geral ou ajustado à vaga (só reordena e destaca, nunca inventa), pronto para imprimir em PDF pelo navegador; carta por vaga; preparação de entrevista; competências mais pedidas e faixa salarial a partir das vagas coletadas. Tudo local e gratuito |
 | Contas | Cadastro e login com Argon2id, sessão de 15 minutos renovada por refresh token rotativo (revoga tudo se for roubado), bloqueio após tentativas erradas |
@@ -56,10 +56,9 @@ O Job Dragon junta tudo numa central única e explicável:
 | Compatibilidade | Nota de 0 a 100 com o motivo de cada requisito. Impedimentos eliminatórios separados da nota: modalidade, cidade, idioma, senioridade e os filtros do perfil (empresas e palavras excluídas, palavras obrigatórias, tipo de contrato, país de trabalho, salário mínimo). A coleta automática já descarta o que está fora das preferências. APPLY só com todos os obrigatórios atendidos. Escolha automática do melhor perfil Na vaga: "Analisar perguntas e respostas" (respostas tiradas do perfil, com o que falta marcado, sem inventar) e "Revisar candidatura antes de enviar". |
 | Candidaturas | Central de candidaturas de qualquer origem, com 19 etapas. Cada mudança tem origem, evidência e confiança. Dúvida vira sugestão. Silêncio nunca vira reprovação. Sem duplicatas Seleção de várias no quadro para mudar a etapa ou descartar de uma vez. Contatos de recrutadores e gestores em cada candidatura: registrar uma conversa leva a candidatura para Contato com recrutador. Cada perfil escolhe o que fazer com vaga compatível: só guardar, mandar para a fila de revisão (aprovar ou descartar, uma a uma ou em lote) ou já deixar preparada. Nada é enviado sozinho. |
 | Avisos | **Pop-up no painel** (prioridade alta fica até fechar), **notificação do sistema** e **som**, sino com contador e histórico, e tela de configuração. Avisos gerados pela API para mudanças de etapa feitas por e-mail, agente ou sistema, ações exigidas, testes técnicos, lembretes de entrevista e prazo com antecedência configurável, sugestões, fontes com falha ou a conferir, candidaturas sem atualização e vagas novas por fonte (com nota mínima). Configuração por etapa, por tipo e por fonte (ligado, pop-up, sistema, som), horário de silêncio no fuso da conta, adiar e marcar como lido, sem repetir aviso |
-| Tokens de acesso | Tokens pessoais para integrações (servidor MCP, plugin do Congo): mostrados uma única vez, guardados só como hash, com validade de 1 a 365 dias, no máximo 10 ativos e revogação na hora. Um token não cria nem revoga outros tokens |
-| Acessibilidade | Central de acessibilidade (botão ♿ arrastável ou Alt+A) com os temas do Congo Grey Parrot (claro, escuro, alto contraste, Kuro, PinkVoid, RedVoid, YellowVoid), os filtros de cor do Congo (inverter, inversão inteligente, protanopia, deuteranopia, tritanopia e monocromia, com as matrizes do Daltonizer do Android) e os recursos do a11y-widget: tamanho do texto de 80% a 140%, fonte para dislexia hospedada no próprio painel, altura de linha, espaçamento, destacar links e títulos, pausar animações e vídeos, cursor grande, foco de teclado, guia de leitura, leitura em voz alta, ocultar imagens, contraste e saturação. Link para pular a navegação e respeito a "reduzir movimento" do sistema As preferências ficam salvas na conta e voltam depois do login em outro navegador. |
-| Servidor MCP | Servidor MCP (stdio) para uma IA (Claude, Cursor e outros) usar o Job Dragon: resumo, pendências, avisos, perfis, vagas, compatibilidade, candidaturas e fontes vigiadas, em 45 ferramentas, incluindo a revisão em lote da fila de candidatura automática (`jobdragon_fila_lote`, só leitura). Sem exclusão de dados; mudanças de etapa entram como agente e, com confiança baixa, viram sugestão para você confirmar. Só fala com a API local (ou HTTPS liberado), com token pessoal que nunca aparece nas respostas |
-| Congo Grey Parrot | Plugin para o bot de Discord do [Congo Grey Parrot](https://github.com/thaynabds/CongoGreyParrot): avisos do Job Dragon por mensagem direta, mesmo com o painel fechado, e `/jobdragon resumo`, `/jobdragon avisos` e `/jobdragon pendencias`, usados só na conversa privada com o bot e respondidos só para você. Instalação com `scripts/conectar-congo.sh`; depois `/funcoes ativar jobdragon` no Discord. Tudo gratuito |
+| Tokens de acesso | Tokens pessoais para integrações (servidor MCP): mostrados uma única vez, guardados só como hash, com validade de 1 a 365 dias, no máximo 10 ativos e revogação na hora. Um token não cria nem revoga outros tokens |
+| Acessibilidade | Central de acessibilidade (botão ♿ arrastável ou Alt+A) com os temas próprios (claro, escuro, alto contraste, Kuro, PinkVoid, RedVoid, YellowVoid), os filtros de cor (inverter, inversão inteligente, protanopia, deuteranopia, tritanopia e monocromia, com as matrizes do Daltonizer do Android) e os recursos do a11y-widget: tamanho do texto de 80% a 140%, fonte para dislexia hospedada no próprio painel, altura de linha, espaçamento, destacar links e títulos, pausar animações e vídeos, cursor grande, foco de teclado, guia de leitura, leitura em voz alta, ocultar imagens, contraste e saturação. Link para pular a navegação e respeito a "reduzir movimento" do sistema As preferências ficam salvas na conta e voltam depois do login em outro navegador. |
+| Servidor MCP | Servidor MCP (stdio) para uma IA (Claude, Cursor e outros) usar o Job Dragon: resumo, pendências, avisos, perfis, vagas, compatibilidade, candidaturas e fontes vigiadas, em 59 ferramentas, incluindo concursos e programas com áreas e valores para a inscrição, incluindo a revisão em lote da fila de candidatura automática (`jobdragon_fila_lote`, só leitura). Exclui só fontes e concursos da própria conta, com confirmação; mudanças de etapa entram como agente e, com confiança baixa, viram sugestão para você confirmar. Só fala com a API local (ou HTTPS liberado), com token pessoal que nunca aparece nas respostas |
 | Painel web | Visão geral, central de pendências com ação direta, Kanban com filtros, detalhe com histórico, perfis, fontes e vagas, em português, inglês e espanhol, com o idioma do navegador detectado no primeiro acesso. Idiomas novos são criados automaticamente por `scripts/novo-idioma.mjs` |
 | Operação | Um comando sobe banco, API e painel, só em 127.0.0.1. Testes de fumaça e de coleta real. CI no GitHub Actions |
 
@@ -150,7 +149,7 @@ As issues e os PRs ficam no repositório principal, que é privado; o espelho p�
 
 ## Qualidade e segurança
 
-- **559 testes automatizados**: 331 na API (unitários e de integração com a aplicação completa), 159 no painel, 42 no servidor MCP, 12 no plugin do Congo e 15 na extensão do navegador. Mais um teste ponta a ponta no navegador (Playwright) no CI e verificações contra o sistema rodando de verdade: 26 do teste de fumaça, 24 dos avisos, 15 de uma IA usando o Job Dragon pelo MCP, 29 da instalação e a coleta real.
+- **625 testes automatizados**: 374 na API (unitários e de integração com a aplicação completa), 180 no painel, 56 no servidor MCP e 15 na extensão do navegador. Mais um teste ponta a ponta no navegador (Playwright) no CI e verificações contra o sistema rodando de verdade: 26 do teste de fumaça, 24 dos avisos, 15 de uma IA usando o Job Dragon pelo MCP, 29 da instalação e a coleta real.
 - **Cobertura:** o build falha abaixo de 80% de linhas nos módulos críticos. Hoje a cobertura geral da API é de 91,9% (linhas). O p95 das leituras principais é de no máximo 103 ms (meta de 300 ms).
 - **CI em cada push e PR:** testes das cinco partes, lint do painel, checagem das mensagens de commit e análise de dependências. O total de testes de cada execução aparece no resumo do CI, e os relatórios de teste e cobertura ficam como artefato por 30 dias.
 - **Segurança** ([detalhes](docs/seguranca.md)):
@@ -162,7 +161,7 @@ As issues e os PRs ficam no repositório principal, que é privado; o espelho p�
   - serviços só em 127.0.0.1;
   - segredos fora do Git;
   - tokens de acesso pessoal guardados só como hash, que não criam outros tokens e são revogados na hora;
-  - servidor MCP sem ferramenta de exclusão, com argumentos validados e respostas marcadas como dados não confiáveis;
+  - servidor MCP que só exclui fontes e concursos da própria conta, marcados como ação destrutiva, com argumentos validados e respostas marcadas como dados não confiáveis;
   - auditoria automática de vazamento (segredos, dados pessoais, metadados e logs);
   - 0 vulnerabilidades conhecidas nas dependências da API (com as transitivas), do painel e do MCP (`npm audit` e OSV-Scanner no CI).
 

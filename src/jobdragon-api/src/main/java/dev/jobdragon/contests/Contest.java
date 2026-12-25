@@ -6,6 +6,8 @@ import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -47,6 +49,14 @@ class Contest {
 
     @Column(nullable = false, columnDefinition = "text")
     String stages;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    ContestDtos.ContestKind kind;
+
+    /** Códigos de área e profissão separados por vírgula (ver dev.jobdragon.areas.AreaCatalog). */
+    @Column(nullable = false, length = 1000)
+    String areas;
 
     @Column(name = "created_at", nullable = false)
     Instant createdAt;

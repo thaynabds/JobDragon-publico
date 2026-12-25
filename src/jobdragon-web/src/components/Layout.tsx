@@ -1,3 +1,4 @@
+import type { MessageKey } from "../i18n/messages";
 import { useEffect, useState } from "react";
 import { UpdateNotice } from "./UpdateNotice";
 import { NavLink, Outlet } from "react-router";
@@ -14,7 +15,7 @@ import { rotulosDo } from "../tour/guia";
 
 // Itens extras do menu da versão hospedada (Falar com a equipe, Administração). Ficam em ../comercial, fora do espelho
 // público (#258); sem a pasta, o glob volta vazio e o menu fica como antes.
-type ItemExtra = { to: string; rotulo: string; icone: string };
+type ItemExtra = { to: string; rotulo: MessageKey; icone: string };
 const extras = import.meta.glob<{ itensDoMenu: (papel: string) => ItemExtra[]; rotaDaEquipe: string }>("../comercial/menu.ts", { eager: true });
 const comercial = Object.values(extras)[0];
 
@@ -31,6 +32,7 @@ const NAV = [
   { to: "/assistentes", key: "nav.assistants", icone: "✨" },
   { to: "/triagem", key: "nav.screening", icone: "📝" },
   { to: "/concursos", key: "nav.contests", icone: "🎓" },
+  { to: "/hackathons", key: "nav.hackathons", icone: "💻" },
   { to: "/ajuda", key: "nav.help", icone: "❓" },
   { to: "/configuracoes", key: "nav.settings", icone: "⚙️" },
 ] as const;
@@ -98,7 +100,7 @@ function LayoutInterno() {
             {comercial?.itensDoMenu(user?.role ?? "USER").map((item) => (
               <NavLink key={item.to} to={item.to} onClick={() => setMenuOpen(false)} className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
                 <span className="nav-icone" aria-hidden="true">{item.icone}</span>
-                {item.rotulo}
+                {t(item.rotulo)}
               </NavLink>
             ))}
           </nav>

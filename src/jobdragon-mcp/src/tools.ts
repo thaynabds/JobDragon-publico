@@ -19,6 +19,9 @@ const id = z.uuid();
 const page = z.number().int().min(0).max(1000).optional();
 const text = (max: number) => z.string().trim().min(1).max(max);
 const httpUrl = z.url({ protocol: /^https?$/ }).max(2048);
+const CONTEST_KIND = z.enum(["CONCURSO", "HACKATHON", "BOOTCAMP", "TRAINEE", "PROGRAMA"]);
+const areaCode = z.string().trim().min(1).max(40);
+const SENIORITY = z.enum(["APPRENTICE", "INTERN", "TRAINEE", "ENTRY", "JUNIOR", "MID", "SENIOR", "SPECIALIST", "LEAD", "COORDINATOR", "MANAGER", "DIRECTOR", "EXECUTIVE"]);
 
 export const STATES = [
   "JOB_FOUND",
@@ -65,6 +68,8 @@ export interface Tool<S extends z.ZodObject = z.ZodObject> {
   description: string;
   schema: S;
   readOnly: boolean;
+  /** Apaga dados: o cliente de IA deve pedir confirmação. */
+  destructive?: boolean;
   /**
    * O servidor abre um endereço escolhido pelo modelo. Mesmo sem gravar nada, é um canal de vazamento: um texto de vaga
    * pode mandar a IA "ler" https://atacante/?dados=... Por isso pede a confirmação da pessoa, como uma escrita.
@@ -234,12 +239,297 @@ export const TOOLS = [
   }),
   tool({
     name: "jobdragon_listar_concursos",
-    title: "Concursos acompanhados",
+    title: "Concursos e programas acompanhados",
     description:
-      "Concursos da conta com etapas, páginas vigiadas, documentos lidos e possíveis menções. Toda menção precisa ser conferida no documento oficial.",
+      "Concursos, hackathons, bootcamps e programas de trainee da conta, com etapas, páginas vigiadas, documentos lidos e possíveis menções. Pode filtrar por tipo e por área ou profissão (código de jobdragon_areas_listar). Toda menção precisa ser conferida no documento oficial.",
+    schema: z.object({ tipo: CONTEST_KIND.optional(), area: areaCode.optional() }),
+    readOnly: true,
+    run: (client, args) => client.request("GET", apiPath(["contests"], { kind: args.tipo, area: args.area })),
+  }),
+  tool({
+    name: "jobdragon_fontes_concursos_listar",
+    title: "Fontes de concursos e hackathons",
+    description:
+      "Lista as fontes que a pessoa cadastrou para acompanhar concursos, hackathons, bootcamps e programas, com a frequência escolhida (em horas) e se estão ativas.",
     schema: z.object({}),
     readOnly: true,
-    run: (client) => client.request("GET", apiPath(["contests"])),
+    run: (client) => client.request("GET", apiPath(["contest-sources"])),
+  }),
+  tool({
+    name: "jobdragon_fontes_concursos_cadastrar",
+    title: "Cadastrar fonte de concursos ou hackathons",
+    description:
+      "Cadastra uma página pública de concursos, hackathons, bootcamps ou programas. Só http ou https, e só endereços públicos. A frequência é em horas (de 6 a 168). Não faz inscrição.",
+    schema: z.object({
+      nome: text(120),
+      tipo: CONTEST_KIND.optional(),
+      url: z.url().max(2048),
+      frequenciaHoras: z.number().int().min(6).max(168),
+      ativa: z.boolean().optional(),
+    }),
+    readOnly: false,
+    run: (client, args) =>
+      client.request("POST", apiPath(["contest-sources"]), {
+        name: args.nome,
+        kind: args.tipo,
+        url: args.url,
+        frequencyHours: args.frequenciaHoras,
+        enabled: args.ativa,
+      }),
+  }),
+  tool({
+    name: "jobdragon_fontes_concursos_atualizar",
+    title: "Atualizar fonte de concursos ou hackathons",
+    description:
+      "Altera o nome, a frequência (em horas, de 6 a 168) ou ativa/pausa uma fonte já cadastrada. Só muda os campos enviados.",
+    schema: z.object({
+      fonteId: id,
+      nome: text(120).optional(),
+      frequenciaHoras: z.number().int().min(6).max(168).optional(),
+      ativa: z.boolean().optional(),
+    }),
+    readOnly: false,
+    run: (client, args) =>
+      client.request("PATCH", apiPath(["contest-sources", args.fonteId]), {
+        name: args.nome,
+        frequencyHours: args.frequenciaHoras,
+        enabled: args.ativa,
+      }),
+  }),
+  // Exclusões: as únicas do MCP. Não são somente leitura, então needsConfirmation() exige a confirmação
+  // da pessoa antes de cada uma. O servidor só apaga itens da própria conta (outro usuário recebe 404).
+  tool({
+    name: "jobdragon_fonte_excluir",
+    title: "Excluir fonte de concursos ou hackathons",
+    description:
+      "Exclui uma fonte cadastrada pela pessoa. Não apaga concursos nem vagas já encontrados. Precisa da confirmação da pessoa antes de rodar.",
+    schema: z.object({ fonteId: id }),
+    readOnly: false,
+    destructive: true,
+    run: (client, args) => client.request("DELETE", apiPath(["contest-sources", args.fonteId])),
+  }),
+  tool({
+    name: "jobdragon_concurso_excluir",
+    title: "Excluir concurso ou programa da conta",
+    description:
+      "Exclui da conta um concurso, hackathon, bootcamp ou programa cadastrado. Não se inscreve e não mexe na página oficial. Precisa da confirmação da pessoa antes de rodar.",
+    schema: z.object({ concursoId: id }),
+    readOnly: false,
+    destructive: true,
+    run: (client, args) => client.request("DELETE", apiPath(["contests", args.concursoId])),
+  }),
+  tool({
+    name: "jobdragon_vaga_ocultar",
+    title: "Ocultar vagas da lista",
+    description: "Tira vagas da lista da conta. Não apaga nada: a vaga continua existindo e pode voltar em uma nova coleta.",
+    schema: z.object({ vagaIds: z.array(id).min(1).max(100) }),
+    readOnly: false,
+    run: (client, args) => client.request("POST", apiPath(["jobs", "ocultar"]), { ids: args.vagaIds }),
+  }),
+  tool({
+    name: "jobdragon_perfil_criar",
+    title: "Criar perfil profissional",
+    description:
+      "Cria um perfil profissional novo com nome e senioridade, e opcionalmente objetivo, cargos desejados, áreas e locais. Use só dados que a pessoa informou.",
+    schema: z.object({
+      nome: text(120),
+      senioridade: SENIORITY,
+      objetivo: text(4000).optional(),
+      cargosDesejados: z.array(text(160)).max(10).optional(),
+      areas: z.array(areaCode).max(30).optional(),
+      locais: z.array(text(160)).max(20).optional(),
+    }),
+    readOnly: false,
+    run: (client, args) =>
+      client.request("POST", apiPath(["profiles"]), {
+        name: args.nome,
+        seniority: args.senioridade,
+        objective: args.objetivo,
+        desiredTitles: args.cargosDesejados,
+        areas: args.areas,
+        locations: args.locais,
+      }),
+  }),
+  tool({
+    name: "jobdragon_perfil_enviar_documento",
+    title: "Anexar documento ao perfil",
+    description:
+      "Anexa um documento que a pessoa enviou (currículo, carta, certificado, diploma, histórico ou outro) a um perfil. Recebe o conteúdo em base64, até 5 MB. Laudos médicos não passam por aqui.",
+    schema: z.object({
+      perfilId: id,
+      tipo: z.enum(["RESUME", "COVER_LETTER", "CERTIFICATE", "ATTACHMENT", "OTHER", "DIPLOMA", "TRANSCRIPT"]),
+      nomeArquivo: z.string().trim().min(1).max(200).regex(/^[^\/\\\x00-\x1f]+$/, "nome de arquivo inválido"),
+      conteudoBase64: z
+        .string()
+        .max(7_200_000)
+        .regex(/^[A-Za-z0-9+/=\s]+$/, "base64 inválido"),
+    }),
+    readOnly: false,
+    run: async (client, args) => {
+      const bytes = Buffer.from(args.conteudoBase64.replace(/\s/g, ""), "base64");
+      if (bytes.length === 0 || bytes.length > 5 * 1024 * 1024) {
+        throw new Error("O arquivo precisa ter até 5 MB");
+      }
+      const form = new FormData();
+      form.append("kind", args.tipo);
+      form.append("file", new Blob([bytes]), args.nomeArquivo);
+      return client.request("POST", apiPath(["profiles", args.perfilId, "documents"]), form);
+    },
+  }),
+  tool({
+    name: "jobdragon_areas_listar",
+    title: "Áreas e profissões",
+    description:
+      "Árvore de áreas e profissões (ex.: TI, com Desenvolvimento de software e Desenvolvedor back-end). Os códigos servem para escolher áreas no perfil e nos concursos; pode-se escolher a área inteira ou só algumas profissões.",
+    schema: z.object({}),
+    readOnly: true,
+    run: (client) => client.request("GET", apiPath(["contests", "areas"])),
+  }),
+  tool({
+    name: "jobdragon_concurso_criar",
+    title: "Cadastrar concurso ou programa",
+    description:
+      "Cadastra um concurso, hackathon, bootcamp ou programa de trainee para acompanhar. Não faz inscrição: a pessoa é quem se inscreve.",
+    schema: z.object({
+      nome: text(200),
+      tipo: CONTEST_KIND.optional(),
+      orgao: text(200).optional(),
+      cargo: text(200).optional(),
+      uf: z.string().regex(/^[A-Z]{2}$/).optional(),
+      cidade: text(120).optional(),
+      areas: z.array(areaCode).max(30).optional(),
+      observacoes: text(4000).optional(),
+    }),
+    readOnly: false,
+    run: (client, args) =>
+      client.request("POST", apiPath(["contests"]), {
+        name: args.nome,
+        kind: args.tipo,
+        organ: args.orgao,
+        roleName: args.cargo,
+        stateCode: args.uf,
+        city: args.cidade,
+        areas: args.areas,
+        notes: args.observacoes,
+      }),
+  }),
+  tool({
+    name: "jobdragon_concurso_preencher",
+    title: "Valores para a inscrição",
+    description:
+      "Valores sugeridos para a página de inscrição do concurso, tirados do perfil. Campos como CPF, senha, código de inscrição, dados bancários, pagamento, aceite e CAPTCHA vêm sem valor: a pessoa preenche e confirma cada um. Nada é enviado.",
+    schema: z.object({ concursoId: id, perfilId: id }),
+    readOnly: true,
+    run: (client, args) =>
+      client.request("GET", apiPath(["contests", args.concursoId, "prefill"], { profileId: args.perfilId })),
+  }),
+  tool({
+    name: "jobdragon_concurso_atualizar",
+    title: "Atualizar concurso ou programa",
+    description:
+      "Altera os dados de um concurso ou programa já cadastrado. Só muda os campos enviados: os outros são mantidos como estão. Não faz inscrição.",
+    schema: z.object({
+      concursoId: id,
+      nome: text(200).optional(),
+      tipo: CONTEST_KIND.optional(),
+      orgao: text(200).optional(),
+      cargo: text(200).optional(),
+      uf: z.string().regex(/^[A-Z]{2}$/).optional(),
+      cidade: text(120).optional(),
+      areas: z.array(areaCode).max(30).optional(),
+      observacoes: text(4000).optional(),
+    }),
+    readOnly: false,
+    run: async (client, args) => {
+      // A API troca o concurso inteiro na atualização: lemos o atual e mudamos só o que foi pedido.
+      const atual = (await client.request("GET", apiPath(["contests", args.concursoId]))) as Record<string, unknown>;
+      const corpo = {
+        name: atual.name,
+        organ: atual.organ,
+        board: atual.board,
+        notice: atual.notice,
+        roleName: atual.roleName,
+        stateCode: atual.stateCode,
+        city: atual.city,
+        registration: atual.registration,
+        searchName: atual.searchName,
+        validUntil: atual.validUntil,
+        notes: atual.notes,
+        stages: atual.stages,
+        kind: atual.kind,
+        areas: atual.areas,
+        ...Object.fromEntries(
+          Object.entries({
+            name: args.nome,
+            kind: args.tipo,
+            organ: args.orgao,
+            roleName: args.cargo,
+            stateCode: args.uf,
+            city: args.cidade,
+            areas: args.areas,
+            notes: args.observacoes,
+          }).filter(([, valor]) => valor !== undefined),
+        ),
+      };
+      return client.request("PUT", apiPath(["contests", args.concursoId]), corpo);
+    },
+  }),
+  tool({
+    name: "jobdragon_perfil_atualizar",
+    title: "Atualizar perfil",
+    description:
+      "Altera campos de um perfil profissional já cadastrado (nome, título, cargos desejados, áreas, locais e outros). Só muda os campos enviados. Competências, idiomas e experiências não são alterados por esta ferramenta.",
+    schema: z.object({
+      perfilId: id,
+      nome: text(120).optional(),
+      objetivo: text(4000).optional(),
+      senioridade: z
+        .enum(["APPRENTICE", "INTERN", "TRAINEE", "ENTRY", "JUNIOR", "MID", "SENIOR", "SPECIALIST", "LEAD", "COORDINATOR", "MANAGER", "DIRECTOR", "EXECUTIVE"])
+        .optional(),
+      pontuacaoMinima: z.number().int().min(0).max(100).optional(),
+      titulo: text(220).optional(),
+      resumo: text(4000).optional(),
+      cargoAtual: text(160).optional(),
+      cidade: text(120).optional(),
+      estado: text(120).optional(),
+      cargosDesejados: z.array(text(160)).max(10).optional(),
+      areas: z.array(areaCode).max(30).optional(),
+      locais: z.array(text(160)).max(20).optional(),
+    }),
+    readOnly: false,
+    run: async (client, args) => {
+      // A API exige a versão atual do perfil (protege contra sobrescrever outra edição): lemos e enviamos.
+      const atual = (await client.request("GET", apiPath(["profiles", args.perfilId]))) as Record<string, unknown>;
+      const corpo = {
+        version: atual.version,
+        ...Object.fromEntries(
+          Object.entries({
+            name: args.nome,
+            objective: args.objetivo,
+            seniority: args.senioridade,
+            minMatchScore: args.pontuacaoMinima,
+            headline: args.titulo,
+            summary: args.resumo,
+            currentTitle: args.cargoAtual,
+            city: args.cidade,
+            stateRegion: args.estado,
+            desiredTitles: args.cargosDesejados,
+            areas: args.areas,
+            locations: args.locais,
+          }).filter(([, valor]) => valor !== undefined),
+        ),
+      };
+      return client.request("PATCH", apiPath(["profiles", args.perfilId]), corpo);
+    },
+  }),
+  tool({
+    name: "jobdragon_concurso_verificar",
+    title: "Verificar páginas do concurso",
+    description:
+      "Consulta agora as páginas acompanhadas do concurso e devolve o resumo: páginas lidas, mudanças, documentos novos e menções ao nome da pessoa. Não se inscreve em nada.",
+    schema: z.object({ concursoId: id }),
+    readOnly: false,
+    run: (client, args) => client.request("POST", apiPath(["contests", args.concursoId, "scan"])),
   }),
   tool({
     name: "jobdragon_curriculo",

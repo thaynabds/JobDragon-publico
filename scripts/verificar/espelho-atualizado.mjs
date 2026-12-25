@@ -17,11 +17,11 @@ for (const branch of ["main", "develop"]) {
 check(`tag ${VERSION} no principal e no espelho`, remote("origin", `refs/tags/${VERSION}`) !== "" && remote("publico", `refs/tags/${VERSION}`) !== "");
 const audit = run("bash", ["scripts/publicar-espelho.sh", "--verificar"], { timeout: 600_000 });
 check("auditoria do espelho (e-mails privados, sem notas, sem vazamento)", audit.status === 0 && audit.stdout.includes("ESPELHO_VERIFICADO_OK"), (audit.stdout + audit.stderr).slice(-300));
-const readme = run("gh", ["api", "repos/thaynabds/JobDragonQuest-publico/contents/README.md?ref=main", "-q", ".content"]);
+const readme = run("gh", ["api", "repos/thaynabds/JobDragon-publico/contents/README.md?ref=main", "-q", ".content"]);
 const text = Buffer.from(readme.stdout.replace(/\s/g, ""), "base64").toString("utf8");
 check("README público na versão nova", text.includes(VERSION.slice(1)) && text.includes("## Ver funcionando") && !text.includes("scripts/instalar.sh"));
 // CI verde na main dos dois repositórios, na execução do commit publicado, e página de Release da versão.
-for (const repo of ["thaynabds/JobDragonQuest", "thaynabds/JobDragonQuest-publico"]) {
+for (const repo of ["thaynabds/JobDragon", "thaynabds/JobDragon-publico"]) {
   const runs = run("gh", ["run", "list", "-R", repo, "-b", "main", "-w", "ci.yml", "-L", "1", "--json", "headSha,status,conclusion"]);
   const forSha = runs.status === 0 ? JSON.parse(runs.stdout) : [];
   check(`${repo}: último CI da main concluído com sucesso`,

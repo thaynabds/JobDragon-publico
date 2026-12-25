@@ -5,7 +5,7 @@ import type { SystemVersion } from "../api/types";
 import { useI18n } from "../i18n/I18nContext";
 import { ExternalLink } from "./ui";
 
-const KEY = "jdq-update-dismissed";
+const KEY = "jobdragon-update-dismissed";
 const SIX_HOURS = 6 * 60 * 60 * 1000;
 const PANEL_VERSION = __APP_VERSION__;
 

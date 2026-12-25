@@ -1,6 +1,6 @@
 # Histórico de issues e PRs
 
-Exportado do repositório principal (`thaynabds/JobDragonQuest`, privado) por `node scripts/exportar-historico.mjs`. O espelho
+Exportado do repositório principal (`thaynabds/JobDragon`, privado) por `node scripts/exportar-historico.mjs`. O espelho
 público tem o mesmo código e as mesmas tags, mas o GitHub não copia issues nem PRs entre repositórios; esta página é
 a evidência auditável do processo. Só campos de processo são exportados (sem corpo, comentário ou autor).
 Por que existem dois repositórios: [governanca.md](governanca.md).
@@ -46,18 +46,15 @@ Resumo: 83 issues (76 fechadas) e 120 PRs (105 com merge).
 | 60 | docs: README com prompt pronto para IA, avisos e MCP | CLOSED | 2026-11-06 | 2026-11-06 |  | documentation, duplicate |
 | 61 | docs: nova logo do JobFly no painel, nos READMEs e no resumo | CLOSED | 2026-11-06 | 2026-11-07 | PR 62 | documentation, frontend |
 | 63 | feat: painel em português, inglês e espanhol com detecção automática e novos idiomas automatizados | CLOSED | 2026-11-06 | 2026-11-07 | PR 68 | feature, frontend |
-| 64 | feat: central de acessibilidade com os temas do Congo e os recursos do a11y-widget | CLOSED | 2026-11-06 | 2026-11-07 | PR 71 | accessibility, feature, frontend |
-| 65 | feat: integração com o Congo Grey Parrot (plugin do bot de Discord) | CLOSED | 2026-11-06 | 2026-11-07 | PR 73 | feature, integration |
 | 66 | feat: avisos pelo WhatsApp com a API oficial (WhatsApp Cloud API) | CLOSED | 2026-11-06 | 2026-11-07 |  | feature, backend, integration |
 | 76 | test: verificações da release v0.3.0 (avisos reais, logo e auditoria de vazamento) | CLOSED | 2026-11-07 | 2026-11-07 | PR 78 | test, security |
 | 79 | fix: botão de acessibilidade cobre o fim da página e sino aberto não atualiza | CLOSED | 2026-11-07 | 2026-11-07 | PR 80 | bug, frontend |
 | 81 | chore: preparar a release v0.3.0 | CLOSED | 2026-11-07 | 2026-11-07 | PR 82 | chore |
-| 83 | refactor: mudar o nome do projeto para JobDragonQuest | CLOSED | 2026-11-07 | 2026-11-07 | PR 85, PR 86 | refactor |
+| 83 | refactor: mudar o nome do projeto para JobDragon | CLOSED | 2026-11-07 | 2026-11-07 | PR 85, PR 86 | refactor |
 | 84 | docs: tirar do repositório as notas internas da auditoria do JobCopilot | CLOSED | 2026-11-07 | 2026-11-07 | PR 85 | documentation, security |
 | 87 | fix: PostgreSQL local não sobe depois de mover a pasta do projeto | CLOSED | 2026-11-07 | 2026-11-07 | PR 88 | bug, devops |
 | 89 | feat: espelho público com o histórico limpo | CLOSED | 2026-11-07 | 2026-11-07 | PR 90, PR 91 | feature, security |
-| 92 | feat: comando /jobdragonquest só na conversa privada com o bot | CLOSED | 2026-11-07 | 2026-11-07 | PR 93 | feature, integration |
-| 94 | fix: plugin do Congo não manda o aviso quando o painel está aberto | CLOSED | 2026-11-07 | 2026-11-07 | PR 95 | bug, integration |
+| 92 | feat: comando /jobdragon só na conversa privada com o bot | CLOSED | 2026-11-07 | 2026-11-07 | PR 93 | feature, integration |
 | 96 | feat: perfil profissional completo | CLOSED | 2026-11-07 | 2026-11-07 | PR 97 | feature, backend, frontend |
 | 98 | fix: testes do agendador de coleta falham no CI pela ordem dos testes | CLOSED | 2026-11-07 | 2026-11-07 | PR 99 | bug |
 | 100 | chore: tirar dos arquivos versionados as referências externas da auditoria | CLOSED | 2026-11-07 | 2026-11-07 | PR 101 | chore |
@@ -131,22 +128,18 @@ Resumo: 83 issues (76 fechadas) e 120 PRs (105 com merge).
 | 68 | feat(idiomas): português, inglês e espanhol com detecção automática (#63) | MERGED | `feature/issue-63-idiomas` → `develop` | 2026-11-07 | 2026-11-07 | #63 |
 | 69 | feat(tokens): tokens de acesso pessoal para integrações (#57) | MERGED | `feature/issue-57-tokens` → `develop` | 2026-11-07 | 2026-11-07 | #57 |
 | 70 | feat(avisos): pop-ups, notificação do sistema, sino e configurações (#56) | MERGED | `feature/issue-56-avisos-painel` → `develop` | 2026-11-07 | 2026-11-07 | #56 |
-| 71 | feat(acessibilidade): temas do Congo e recursos do a11y-widget (#64) | MERGED | `feature/issue-64-acessibilidade` → `develop` | 2026-11-07 | 2026-11-07 | #64 |
 | 72 | feat(mcp): servidor MCP do JobFly (#58) | MERGED | `feature/issue-58-mcp` → `develop` | 2026-11-07 | 2026-11-07 | #58 |
-| 73 | feat(congo): plugin do JobFly para o Congo Grey Parrot (#65) | MERGED | `feature/issue-65-congo` → `develop` | 2026-11-07 | 2026-11-07 | #65 |
 | 74 | feat(instalacao): instalação em um comando e conexão do MCP (#59) | MERGED | `feature/issue-59-instalacao` → `develop` | 2026-11-07 | 2026-11-07 | #59 |
 | 75 | docs(instalacao): READMEs em inglês e espanhol com a instalação em um comando (#59) | MERGED | `fix/issue-59-readmes` → `develop` | 2026-11-07 | 2026-11-07 | #59 |
 | 77 | docs(readme): prompt pronto para IA e deploy opcional gratuito (#54) | MERGED | `feature/issue-54-readme-prompt` → `develop` | 2026-11-07 | 2026-11-07 | #54 |
 | 78 | test(verificacao): verificações da release v0.3.0 (#76) | MERGED | `feature/issue-76-verificacoes` → `develop` | 2026-11-07 | 2026-11-07 | #76 |
 | 80 | fix(painel): botão de acessibilidade e sino aberto (#79) | MERGED | `fix/issue-79-navegacao` → `develop` | 2026-11-07 | 2026-11-07 | #79 |
 | 82 | chore(release): preparar a v0.3.0 (#81) | MERGED | `feature/issue-81-release-v030` → `develop` | 2026-11-07 | 2026-11-07 | #81 |
-| 85 | refactor: JobDragonQuest, com slogan, e notas internas fora do repositório (#83, #84) | MERGED | `feature/issue-83-jobdragonquest` → `develop` | 2026-11-07 | 2026-11-07 | #83, #84 |
+| 85 | refactor: JobDragon, com slogan, e notas internas fora do repositório (#83, #84) | MERGED | `feature/issue-83-jobdragon` → `develop` | 2026-11-07 | 2026-11-07 | #83, #84 |
 | 86 | release: v0.3.0 | MERGED | `develop` → `main` | 2026-11-07 | 2026-11-07 | #83 |
 | 88 | fix(scripts): PostgreSQL local depois de mover a pasta (#87) | MERGED | `fix/issue-87-socket-postgres` → `develop` | 2026-11-07 | 2026-11-07 | #87 |
 | 90 | feat(espelho): espelho público com histórico limpo (#89) | MERGED | `feature/issue-89-espelho-publico` → `develop` | 2026-11-07 | 2026-11-07 | #89 |
 | 91 | release: v0.3.1 | MERGED | `develop` → `main` | 2026-11-07 | 2026-11-07 | #89 |
-| 93 | feat(congo): comando só na conversa privada com o bot (#92) | MERGED | `feature/issue-92-comando-dm` → `develop` | 2026-11-07 | 2026-11-07 | #92 |
-| 95 | fix(congo): aviso por DM com o painel aberto (#94) | MERGED | `fix/issue-94-plugin-painel-aberto` → `develop` | 2026-11-07 | 2026-11-07 | #94 |
 | 97 | feat(perfil): perfil completo (#96) | MERGED | `feature/issue-96-perfil-completo` → `develop` | 2026-11-07 | 2026-11-07 | #96 |
 | 99 | fix(testes): agendador isolado nos testes (#98) | MERGED | `fix/issue-98-teste-agendador` → `develop` | 2026-11-07 | 2026-11-07 | #98 |
 | 101 | chore: referências externas fora do Git (#100) | MERGED | `chore/issue-100-referencias` → `develop` | 2026-11-07 | 2026-11-07 | #100 |
@@ -173,21 +166,21 @@ Resumo: 83 issues (76 fechadas) e 120 PRs (105 com merge).
 | 137 | chore(ci): bump actions/setup-node from 4 to 7 | CLOSED | `dependabot/github_actions/develop/actions/setup-node-7` → `develop` | 2026-11-07 |  |  |
 | 138 | chore(ci): bump actions/setup-python from 5 to 7 | CLOSED | `dependabot/github_actions/develop/actions/setup-python-7` → `develop` | 2026-11-07 |  |  |
 | 139 | chore(ci): bump actions/setup-java from 6.1.0 to 6.2.0 | CLOSED | `dependabot/github_actions/develop/actions/setup-java-6` → `develop` | 2026-11-07 |  |  |
-| 140 | chore(deps): bump org.apache.pdfbox:pdfbox from 3.0.3 to 3.0.8 in /src/jobdragonquest-api | CLOSED | `dependabot/maven/src/jobdragonquest-api/develop/org.apache.pdfbox-pdfbox-3.0.8` → `develop` | 2026-11-07 |  |  |
-| 141 | chore(deps): bump @modelcontextprotocol/sdk from 1.32.1 to 1.32.2 in /src/jobdragonquest-mcp | CLOSED | `dependabot/npm_and_yarn/src/jobdragonquest-mcp/develop/modelcontextprotocol/sdk-1.32.2` → `develop` | 2026-11-07 |  |  |
-| 142 | chore(deps): bump @vitejs/plugin-react from 5.2.0 to 6.2.1 in /src/jobdragonquest-web | CLOSED | `dependabot/npm_and_yarn/src/jobdragonquest-web/develop/vitejs/plugin-react-6.2.1` → `develop` | 2026-11-07 |  |  |
-| 143 | chore(deps): bump typescript from 5.9.3 to 7.0.2 in /src/jobdragonquest-mcp | CLOSED | `dependabot/npm_and_yarn/src/jobdragonquest-mcp/develop/typescript-7.0.2` → `develop` | 2026-11-07 |  |  |
-| 144 | chore(deps): bump @types/node from 20.19.43 to 26.6.6 in /src/jobdragonquest-mcp | CLOSED | `dependabot/npm_and_yarn/src/jobdragonquest-mcp/develop/types/node-26.6.6` → `develop` | 2026-11-07 |  |  |
-| 145 | chore(deps): bump vite from 7.3.7 to 8.3.5 in /src/jobdragonquest-web | CLOSED | `dependabot/npm_and_yarn/src/jobdragonquest-web/develop/vite-8.3.5` → `develop` | 2026-11-07 |  |  |
-| 146 | chore(deps): bump vitest from 4.1.12 to 5.1.0 in /src/jobdragonquest-web | CLOSED | `dependabot/npm_and_yarn/src/jobdragonquest-web/develop/vitest-5.1.0` → `develop` | 2026-11-07 |  |  |
-| 147 | chore(deps): bump vitest from 4.1.12 to 5.1.0 in /src/jobdragonquest-mcp | CLOSED | `dependabot/npm_and_yarn/src/jobdragonquest-mcp/develop/vitest-5.1.0` → `develop` | 2026-11-07 |  |  |
-| 148 | chore(deps): bump jsdom from 26.1.0 to 30.1.3 in /src/jobdragonquest-web | CLOSED | `dependabot/npm_and_yarn/src/jobdragonquest-web/develop/jsdom-30.1.3` → `develop` | 2026-11-07 |  |  |
-| 149 | chore(deps): bump typescript from 5.9.3 to 7.0.2 in /src/jobdragonquest-web | CLOSED | `dependabot/npm_and_yarn/src/jobdragonquest-web/develop/typescript-7.0.2` → `develop` | 2026-11-07 |  |  |
+| 140 | chore(deps): bump org.apache.pdfbox:pdfbox from 3.0.3 to 3.0.8 in /src/jobdragon-api | CLOSED | `dependabot/maven/src/jobdragon-api/develop/org.apache.pdfbox-pdfbox-3.0.8` → `develop` | 2026-11-07 |  |  |
+| 141 | chore(deps): bump @modelcontextprotocol/sdk from 1.32.1 to 1.32.2 in /src/jobdragon-mcp | CLOSED | `dependabot/npm_and_yarn/src/jobdragon-mcp/develop/modelcontextprotocol/sdk-1.32.2` → `develop` | 2026-11-07 |  |  |
+| 142 | chore(deps): bump @vitejs/plugin-react from 5.2.0 to 6.2.1 in /src/jobdragon-web | CLOSED | `dependabot/npm_and_yarn/src/jobdragon-web/develop/vitejs/plugin-react-6.2.1` → `develop` | 2026-11-07 |  |  |
+| 143 | chore(deps): bump typescript from 5.9.3 to 7.0.2 in /src/jobdragon-mcp | CLOSED | `dependabot/npm_and_yarn/src/jobdragon-mcp/develop/typescript-7.0.2` → `develop` | 2026-11-07 |  |  |
+| 144 | chore(deps): bump @types/node from 20.19.43 to 26.6.6 in /src/jobdragon-mcp | CLOSED | `dependabot/npm_and_yarn/src/jobdragon-mcp/develop/types/node-26.6.6` → `develop` | 2026-11-07 |  |  |
+| 145 | chore(deps): bump vite from 7.3.7 to 8.3.5 in /src/jobdragon-web | CLOSED | `dependabot/npm_and_yarn/src/jobdragon-web/develop/vite-8.3.5` → `develop` | 2026-11-07 |  |  |
+| 146 | chore(deps): bump vitest from 4.1.12 to 5.1.0 in /src/jobdragon-web | CLOSED | `dependabot/npm_and_yarn/src/jobdragon-web/develop/vitest-5.1.0` → `develop` | 2026-11-07 |  |  |
+| 147 | chore(deps): bump vitest from 4.1.12 to 5.1.0 in /src/jobdragon-mcp | CLOSED | `dependabot/npm_and_yarn/src/jobdragon-mcp/develop/vitest-5.1.0` → `develop` | 2026-11-07 |  |  |
+| 148 | chore(deps): bump jsdom from 26.1.0 to 30.1.3 in /src/jobdragon-web | CLOSED | `dependabot/npm_and_yarn/src/jobdragon-web/develop/jsdom-30.1.3` → `develop` | 2026-11-07 |  |  |
+| 149 | chore(deps): bump typescript from 5.9.3 to 7.0.2 in /src/jobdragon-web | CLOSED | `dependabot/npm_and_yarn/src/jobdragon-web/develop/typescript-7.0.2` → `develop` | 2026-11-07 |  |  |
 | 152 | chore(deps): atualizações seguras do Dependabot e política de versões major (#150) | MERGED | `feature/issue-150-dependencias` → `develop` | 2026-11-08 | 2026-11-08 | #150 |
 | 153 | release: v0.4.2 | MERGED | `release/0.4.2` → `main` | 2026-11-08 | 2026-11-08 |  |
 | 154 | chore: main (v0.4.2) de volta para develop | MERGED | `chore/main-para-develop-0.4.2` → `develop` | 2026-11-08 | 2026-11-08 |  |
 | 155 | chore(ci): bump actions/setup-java from 6.1.0 to 6.2.0 | CLOSED | `dependabot/github_actions/develop/actions/setup-java-6.2.0` → `develop` | 2026-11-08 |  |  |
-| 156 | chore(deps): bump the menores group in /src/jobdragonquest-web with 3 updates | MERGED | `dependabot/npm_and_yarn/src/jobdragonquest-web/develop/menores-a9da9bfb95` → `develop` | 2026-11-08 | 2026-11-08 |  |
+| 156 | chore(deps): bump the menores group in /src/jobdragon-web with 3 updates | MERGED | `dependabot/npm_and_yarn/src/jobdragon-web/develop/menores-a9da9bfb95` → `develop` | 2026-11-08 | 2026-11-08 |  |
 | 157 | fix(scripts): verificadores de histórico e de crédito depois do Dependabot (#150) | MERGED | `fix/issue-150-verificadores` → `develop` | 2026-11-08 | 2026-11-08 | #150 |
 | 158 | fix(scripts): espelho aceita o e-mail privado dos bots do GitHub (#150) | MERGED | `fix/issue-150-espelho-dependabot` → `develop` | 2026-11-08 | 2026-11-08 | #150 |
 | 160 | feat: backlog restante da avaliação Week_01 (#159) | MERGED | `feature/issue-159-backlog-week01` → `develop` | 2026-11-08 | 2026-11-08 | #159 |

@@ -215,7 +215,9 @@ export function BoardPage() {
             <Field label={t("board.platform")}>
               <input value={form.platform ?? ""} maxLength={80} list="platforms" onChange={(e) => setForm({ ...form, platform: e.target.value })} />
               <datalist id="platforms">
-                {["LinkedIn", "Gupy", "Indeed", "Site da empresa", "Instagram", "Facebook", "E-mail", "Indicação", "Workday", "Greenhouse"].map((p) => (
+                {[
+                  "LinkedIn", "Gupy", "Indeed", t("board.platform.companySite"), "Instagram", "Facebook", t("board.platform.email"), t("board.platform.referral"), "Workday", "Greenhouse",
+                ].map((p) => (
                   <option key={p} value={p} />
                 ))}
               </datalist>

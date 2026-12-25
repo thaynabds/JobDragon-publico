@@ -13,6 +13,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import dev.jobdragon.areas.AreaCatalog;
 import dev.jobdragon.audit.AuditService;
 import dev.jobdragon.common.domain.WorkMode;
 import dev.jobdragon.common.error.DomainException;
@@ -24,6 +25,7 @@ import dev.jobdragon.profiles.Profile.ProfileDetails;
 import dev.jobdragon.profiles.ProfileEnums.EmploymentType;
 import dev.jobdragon.profiles.ProfileDtos.EntryDto;
 import dev.jobdragon.profiles.ProfileDtos.LanguageDto;
+import dev.jobdragon.profiles.ProfileDtos.ProfilePatchRequest;
 import dev.jobdragon.profiles.ProfileDtos.ProfileRequest;
 import dev.jobdragon.profiles.ProfileDtos.ProfileResponse;
 import dev.jobdragon.profiles.ProfileDtos.ProfileSummary;
@@ -77,6 +79,12 @@ public class ProfileService {
     @Transactional(readOnly = true)
     public ProfileResponse get(UUID userId, UUID profileId) {
         return ProfileResponse.of(load(userId, profileId));
+    }
+
+    /** Áreas e profissões escolhidas em todos os perfis da pessoa. */
+    @Transactional(readOnly = true)
+    public List<String> areas(UUID userId) {
+        return repository.findByUserIdOrderByNameAsc(userId).stream().flatMap(p -> p.getAreas().stream()).distinct().toList();
     }
 
     @Transactional(readOnly = true)
@@ -153,6 +161,34 @@ public class ProfileService {
         return ProfileResponse.of(profile);
     }
 
+    /** Atualização parcial: altera só os campos enviados e mantém o lock otimista (version obrigatória). */
+    @Transactional
+    public ProfileResponse patch(UUID userId, UUID profileId, ProfilePatchRequest request) {
+        Profile profile = load(userId, profileId);
+        if (request.version() == null || request.version() != profile.getVersion()) {
+            throw DomainException.conflict("stale_version", "O perfil mudou desde que foi aberto. Recarregue antes de salvar.");
+        }
+        String name = request.name() == null ? null : request.name().strip();
+        if (name != null && repository.existsByUserIdAndNameIgnoreCaseAndIdNot(userId, name, profileId)) {
+            throw DomainException.conflict("profile_name_taken", "Já existe um perfil com este nome");
+        }
+        profile.patch(new Profile.ProfilePatch(name, aparado(request.objective()), request.seniority(), request.minMatchScore(),
+                aparado(request.headline()), aparado(request.summary()), aparado(request.currentTitle()), aparado(request.city()),
+                aparado(request.stateRegion()), aparado(request.country()), aparado(request.desiredTitles()),
+                request.areas() == null ? null : AreaCatalog.validate(request.areas()), aparado(request.locations())), clock.instant());
+        repository.flush();
+        audit.record(userId, "profile.updated", "profile", profileId, "edição parcial");
+        return ProfileResponse.of(profile);
+    }
+
+    private static String aparado(String value) {
+        return value == null ? null : value.strip();
+    }
+
+    private static List<String> aparado(List<String> values) {
+        return values == null ? null : values.stream().map(String::strip).toList();
+    }
+
     @Transactional
     public void delete(UUID userId, UUID profileId) {
         Profile profile = load(userId, profileId);
@@ -173,7 +209,8 @@ public class ProfileService {
                 request.salaryExpectation(), request.salaryExpectation() == null ? null : request.salaryCurrency(),
                 blankToNull(request.availability()), blankToNull(request.restrictions()),
                 request.preferredLanguage() == null ? "pt-BR" : request.preferredLanguage(),
-                strip(request.desiredTitles()), strip(request.locations()), workModes, skills, languages, entries,
+                strip(request.desiredTitles()), AreaCatalog.validate(request.areas()), strip(request.locations()),
+                workModes, skills, languages, entries,
                 toDetails(request), request.automationMode());
     }
 

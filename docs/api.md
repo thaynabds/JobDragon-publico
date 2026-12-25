@@ -82,6 +82,7 @@ O cookie `jobdragon_rt` é `HttpOnly`, `SameSite=Strict`, `Secure` (configuráve
 | `POST /profiles` | Cria o perfil. 409 se o nome repetir |
 | `GET /profiles/{id}` | Perfil completo |
 | `PUT /profiles/{id}` | Substitui o perfil. Exige `version` (lock otimista, 409 `stale_version`) |
+| `PATCH /profiles/{id}` | Altera só os campos enviados (nome, objetivo, senioridade, pontuação mínima, título, resumo, cargo atual, cidade, estado, país, cargos desejados, áreas, locais). Texto vazio limpa o campo. Exige `version` (409 `stale_version`). Competências, idiomas e experiências não mudam por aqui |
 | `DELETE /profiles/{id}` | 204 |
 
 Campos principais: `name`, `headline`, `summary`, `objective`, `currentTitle`, `seniority` (APPRENTICE, INTERN, TRAINEE, ENTRY, JUNIOR, MID, SENIOR, SPECIALIST, LEAD, COORDINATOR, MANAGER, DIRECTOR, EXECUTIVE; a compatibilidade compara por degraus equivalentes), `minMatchScore` (0–100), `preferredLanguage`.
@@ -138,6 +139,28 @@ Resultado da análise: `score` (0–100 ou null), `recommendation` (APPLY, REVIE
 
 `origin`: AUTOMATION, MANUAL, LINK, EMAIL, BROWSER_EXTENSION, IMPORT, SOCIAL, REFERRAL. `source`: MANUAL, EMAIL, PORTAL, AGENT, SYSTEM, EXTENSION.
 
+## Concursos e programas
+
+Tipos (`kind`): `CONCURSO`, `HACKATHON`, `BOOTCAMP`, `TRAINEE` e `PROGRAMA`. Áreas são códigos da árvore de `GET /contests/areas` (ex.: `TI.DEV.BACK`, `SAUDE`, `VET`); um código de nível alto inclui as profissões abaixo dele. Até 30 áreas por item.
+
+| Rota | Descrição |
+|---|---|
+| `GET /contests/areas` | Árvore de áreas e profissões (exige login) |
+| `GET /contests?kind=&area=` | Concursos e programas da conta; `area` filtra pela árvore inteira |
+| `GET /contests/{id}` | Um item, com vigilância, documentos e menções |
+| `POST /contests` | `{name, kind?, organ?, board?, notice?, roleName?, stateCode?, city?, registration?, searchName?, validUntil?, notes?, stages?, areas?}`. Cadastra para acompanhar; não se inscreve. 400 `area_unknown` para código fora da árvore |
+| `PUT /contests/{id}` | Troca o item inteiro com o mesmo corpo do cadastro. O servidor MCP faz a leitura antes, para não perder campos |
+| `DELETE /contests/{id}` | Exclui o item da conta |
+| `GET /contests/{id}/prefill?profileId=` | Valores sugeridos para a página de inscrição, tirados do perfil. Cargo e áreas vêm do perfil; CPF, RG, senha, código de inscrição, dados bancários, pagamento, aceite de termos e CAPTCHA vêm sem valor (`source: PESSOA`) |
+| `POST /contests/{id}/watches` e `DELETE /contests/{id}/watches/{watchId}` | Páginas oficiais vigiadas do item |
+| `POST /contests/{id}/scan` | Varredura agora das páginas vigiadas. Devolve `{pages, changed, documents, matches, unread}` |
+| `GET /contest-sources` | Fontes de concursos e hackathons que a pessoa cadastrou (exige login) |
+| `POST /contest-sources` | `{name, kind?, url, frequencyHours, enabled?}`. Só http ou https, e só endereços públicos. Frequência de 6 a 168 horas. Até 30 fontes por conta; a mesma página não se repete |
+| `PATCH /contest-sources/{id}` | Altera só os campos enviados: `name`, `frequencyHours` ou `enabled` (pausar = `false`). Não apaga nada |
+| `DELETE /contest-sources/{id}` | Exclui a fonte da conta. Não apaga concursos nem vagas já encontrados. Pelo painel ou pelo MCP (`jobdragon_fonte_excluir`), sempre com confirmação da pessoa |
+
+O perfil também guarda `areas` (até 30), usadas na pré-indicação e no filtro.
+
 ## Fontes vigiadas
 
 | Rota | Descrição |
@@ -170,7 +193,7 @@ Campos da fonte: `collectionMode`, `openUrl` (página para conferir), `nextRunAt
 | `POST /tokens` | `{name, days?}` (nome de 1 a 80 caracteres; validade de 1 a 365 dias, padrão 90). Resposta 201 `{token, value}`: é a única vez em que o valor aparece. 409 `too_many_tokens` com 10 ativos |
 | `DELETE /tokens/{id}` | Revoga na hora. 404 se o token não for da conta |
 
-O token tem o formato `jdq_` seguido de 43 caracteres e vai no cabeçalho `Authorization: Bearer jdq_…`, como o JWT. O banco guarda só o hash SHA-256. Token revogado, vencido, desconhecido ou malformado recebe 401, sem dizer o motivo. As rotas de `/tokens` exigem login no painel: com um token elas respondem 403 `session_required`, então quem obtiver um token não consegue criar outros para continuar na conta depois da revogação.
+O token tem o formato `jobdragon_` seguido de 43 caracteres (os criados antes da troca de nome começam com `jdq_` e continuam válidos até serem revogados) e vai no cabeçalho `Authorization: Bearer jobdragon_…`, como o JWT. O banco guarda só o hash SHA-256. Token revogado, vencido, desconhecido ou malformado recebe 401, sem dizer o motivo. As rotas de `/tokens` exigem login no painel: com um token elas respondem 403 `session_required`, então quem obtiver um token não consegue criar outros para continuar na conta depois da revogação.
 
 ## Avisos
 

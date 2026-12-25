@@ -11,7 +11,7 @@ export function lerCamposDaPagina(padroes) {
   const contextoDe = (campo) => [rotuloDe(campo), campo.name, campo.id, campo.closest("label")?.innerText].filter(Boolean).join(" ");
   const seletor = "input:not([type=hidden]):not([type=password]):not([type=file]):not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=reset]), textarea";
   return [...document.querySelectorAll(seletor)].filter(visivel).map((campo, indice) => {
-    campo.dataset.jdqIndice = String(indice);
+    campo.dataset.jobdragon$1ndice = String(indice);
     const contexto = contextoDe(campo);
     return {
       indice,
@@ -27,7 +27,7 @@ export function lerCamposDaPagina(padroes) {
 export function aplicarPreenchimento(atribuicoes) {
   let total = 0;
   for (const { indice, valor } of atribuicoes) {
-    const campo = document.querySelector(`[data-jdq-indice="${indice}"]`);
+    const campo = document.querySelector(`[data-jobdragon-indice="${indice}"]`);
     if (!campo || campo.value !== "") continue;
     const descritor = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(campo), "value");
     if (!descritor || !descritor.set) continue;
@@ -51,12 +51,12 @@ export function marcarBotaoEnviar() {
     .filter((botao) => botao.getClientRects().length > 0 && !botao.disabled)
     .filter((botao) => padrao.test((botao.innerText || botao.value || "").trim()));
   if (candidatos.length !== 1) return false;
-  candidatos[0].dataset.jdqEnviar = "1";
+  candidatos[0].dataset.jobdragon$1nviar = "1";
   return true;
 }
 
 export function clicarBotaoEnviar() {
-  const botao = document.querySelector('[data-jdq-enviar="1"]');
+  const botao = document.querySelector('[data-jobdragon-enviar="1"]');
   if (!botao) return false;
   botao.click();
   return true;
@@ -69,7 +69,7 @@ export function lerRespostasDigitadas(padroes) {
   const sensiveis = padroes.map((fonte) => new RegExp(fonte));
   const normal = (texto) => String(texto ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
   const respostas = [];
-  for (const campo of document.querySelectorAll("[data-jdq-indice][data-jdq-vazio='1']")) {
+  for (const campo of document.querySelectorAll("[data-jobdragon-indice][data-jobdragon-vazio='1']")) {
     const rotulo = (campo.id ? document.querySelector(`label[for="${CSS.escape(campo.id)}"]`)?.innerText : "") || campo.getAttribute("aria-label") || campo.placeholder || "";
     const valor = String(campo.value ?? "").trim();
     if (!rotulo.trim() || !valor || sensiveis.some((p) => p.test(normal(rotulo + " " + (campo.name || ""))))) continue;
@@ -80,8 +80,8 @@ export function lerRespostasDigitadas(padroes) {
 
 // Marca os campos que ficaram vazios depois do preenchimento (a pessoa vai digitar) e mostra um aviso discreto.
 export function marcarVaziosEAvisar(texto) {
-  for (const campo of document.querySelectorAll("[data-jdq-indice]")) {
-    if (campo.value === "") campo.dataset.jdqVazio = "1";
+  for (const campo of document.querySelectorAll("[data-jobdragon-indice]")) {
+    if (campo.value === "") campo.dataset.jobdragon$1azio = "1";
   }
   const id = "jobdragon-aviso";
   document.getElementById(id)?.remove();
@@ -98,7 +98,7 @@ export function marcarVaziosEAvisar(texto) {
 
 // Avisa a extensão quando a pessoa mesma clica em enviar (para guardar o que ela digitou). Roda na página.
 export function vigiarEnvioManual() {
-  if (window.__jdqVigiando) return;
-  window.__jdqVigiando = true;
-  document.addEventListener("submit", () => chrome.runtime.sendMessage({ tipo: "jdq-enviado-pela-pessoa" }), true);
+  if (window.__jobdragon$1igiando) return;
+  window.__jobdragon$1igiando = true;
+  document.addEventListener("submit", () => chrome.runtime.sendMessage({ tipo: "jobdragon-enviado-pela-pessoa" }), true);
 }

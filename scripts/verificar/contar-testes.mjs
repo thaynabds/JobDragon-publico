@@ -18,7 +18,6 @@ const PARTES = [
   { chave: "api", dir: "src/jobdragon-api/src/test", arquivo: /\.java$/, teste: /^\s*@(Test|ParameterizedTest|RepeatedTest|TestFactory|TestTemplate)\b/gm },
   { chave: "painel", dir: "src/jobdragon-web/src", arquivo: /\.test\.(ts|tsx|js|mjs)$/, teste: /^\s*(it|test)(\.each\([^\n]*?\))?\(/gm },
   { chave: "mcp", dir: "src/jobdragon-mcp/src", arquivo: /\.test\.(ts|js|mjs)$/, teste: /^\s*(it|test)(\.each\([^\n]*?\))?\(/gm },
-  { chave: "congo", dir: "integrations/congo", arquivo: /^test_.*\.py$/, teste: /^\s*(async\s+)?def test_\w*\(/gm },
   { chave: "extensao", dir: "extensao-navegador", arquivo: /\.test\.(js|mjs)$/, teste: /^\s*(it|test)\(/gm },
 ];
 
@@ -55,26 +54,29 @@ export function contar() {
 const READMES = [
   {
     arquivo: "README.md",
-    badge: [/testes-\d+%20passando/, (c) => `testes-${c.total}%20passando`],
+    badge: [
+      /testes-\d+%20passando%20\(API%20\d+%20%2B%20painel%20\d+%20%2B%20MCP%20\d+%20%2B%20extens%C3%A3o%20\d+\)/,
+      (c) => `testes-${c.total}%20passando%20(API%20${c.api}%20%2B%20painel%20${c.painel}%20%2B%20MCP%20${c.mcp}%20%2B%20extens%C3%A3o%20${c.extensao})`,
+    ],
     frase: [
-      /\*\*\d+ testes automatizados\*\*: \d+ na API \(([^)]*)\), \d+ no painel, \d+ no servidor MCP, \d+ no plugin do Congo e \d+ na extensão do navegador\./,
-      (c, m) => `**${c.total} testes automatizados**: ${c.api} na API (${m[1]}), ${c.painel} no painel, ${c.mcp} no servidor MCP, ${c.congo} no plugin do Congo e ${c.extensao} na extensão do navegador.`,
+      /\*\*\d+ testes automatizados\*\*: \d+ na API \(([^)]*)\), \d+ no painel, \d+ no servidor MCP e \d+ na extensão do navegador\./,
+      (c, m) => `**${c.total} testes automatizados**: ${c.api} na API (${m[1]}), ${c.painel} no painel, ${c.mcp} no servidor MCP e ${c.extensao} na extensão do navegador.`,
     ],
   },
   {
     arquivo: "README.en.md",
     badge: [/tests-\d+%20passing/, (c) => `tests-${c.total}%20passing`],
     frase: [
-      /\*\*\d+ automated tests\*\*: \d+ in the API \(([^)]*)\), \d+ in the dashboard, \d+ in the MCP server, \d+ in the Congo plugin and \d+ in the browser extension\./,
-      (c, m) => `**${c.total} automated tests**: ${c.api} in the API (${m[1]}), ${c.painel} in the dashboard, ${c.mcp} in the MCP server, ${c.congo} in the Congo plugin and ${c.extensao} in the browser extension.`,
+      /\*\*\d+ automated tests\*\*: \d+ in the API \(([^)]*)\), \d+ in the dashboard, \d+ in the MCP server and \d+ in the browser extension\./,
+      (c, m) => `**${c.total} automated tests**: ${c.api} in the API (${m[1]}), ${c.painel} in the dashboard, ${c.mcp} in the MCP server and ${c.extensao} in the browser extension.`,
     ],
   },
   {
     arquivo: "README.es.md",
     badge: [/pruebas-\d+%20aprobadas/, (c) => `pruebas-${c.total}%20aprobadas`],
     frase: [
-      /\*\*\d+ pruebas automatizadas\*\*: \d+ en la API \(([^)]*)\), \d+ en el panel, \d+ en el servidor MCP, \d+ en el plugin de Congo y \d+ en la extensión del navegador\./,
-      (c, m) => `**${c.total} pruebas automatizadas**: ${c.api} en la API (${m[1]}), ${c.painel} en el panel, ${c.mcp} en el servidor MCP, ${c.congo} en el plugin de Congo y ${c.extensao} en la extensión del navegador.`,
+      /\*\*\d+ pruebas automatizadas\*\*: \d+ en la API \(([^)]*)\), \d+ en el panel, \d+ en el servidor MCP y \d+ en la extensión del navegador\./,
+      (c, m) => `**${c.total} pruebas automatizadas**: ${c.api} en la API (${m[1]}), ${c.painel} en el panel, ${c.mcp} en el servidor MCP y ${c.extensao} en la extensión del navegador.`,
     ],
   },
 ];
@@ -92,7 +94,7 @@ export function aplicar(texto, regra, c) {
 function principal() {
   const modo = process.argv[2] ?? "";
   const c = contar();
-  console.log(`Testes: ${c.total} (API ${c.api}, painel ${c.painel}, MCP ${c.mcp}, Congo ${c.congo}, extensão ${c.extensao})`);
+  console.log(`Testes: ${c.total} (API ${c.api}, painel ${c.painel}, MCP ${c.mcp}, extensão ${c.extensao})`);
   if (!modo) return;
   const velhos = [];
   for (const regra of READMES) {

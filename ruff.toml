@@ -1,4 +1,4 @@
-# Lint do Python (plugin do Congo e scripts de verificação). Roda no CI e no hook de pre-commit.
+# Lint do Python (scripts de verificação). Roda no CI e no hook de pre-commit.
 target-version = "py312"
 line-length = 160
 
@@ -10,5 +10,4 @@ ignore = ["S101", "S603", "S607"]
 
 [lint.per-file-ignores]
 # S310: urlopen só recebe URL já validada (http/https, caminho fixo /api/v1/ ou endereço local conferido no início).
-"integrations/congo/jobdragon.py" = ["S310"]
 "scripts/testar-*.py" = ["S310"]

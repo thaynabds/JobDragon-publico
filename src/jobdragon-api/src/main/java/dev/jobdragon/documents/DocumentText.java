@@ -290,8 +290,8 @@ public final class DocumentText {
         Path output = null;
         Process process = null;
         try {
-            input = Files.createTempFile("jdq-ocr-", type == Type.PNG ? ".png" : ".jpg");
-            output = Files.createTempFile("jdq-ocr-", ".txt");
+            input = Files.createTempFile("jobdragon-ocr-", type == Type.PNG ? ".png" : ".jpg");
+            output = Files.createTempFile("jobdragon-ocr-", ".txt");
             Files.write(input, data);
             process = new ProcessBuilder("tesseract", input.toString(), "stdout", "-l", "por+eng")
                     .redirectOutput(output.toFile())

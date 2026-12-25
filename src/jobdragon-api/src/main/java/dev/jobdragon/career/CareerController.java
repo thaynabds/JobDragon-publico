@@ -35,6 +35,11 @@ class CareerController {
         return career.resume(currentUser.id(), profileId, jobId);
     }
 
+    @GetMapping("/api/v1/profiles/{profileId}/analysis")
+    ResumeAnalyzer.Analysis analysis(@PathVariable UUID profileId) {
+        return career.analysis(currentUser.id(), profileId);
+    }
+
     @GetMapping("/api/v1/profiles/{profileId}/cover-letter")
     CoverLetter coverLetter(@PathVariable UUID profileId, @RequestParam(required = false) UUID jobId) {
         return career.coverLetter(currentUser.id(), profileId, jobId);

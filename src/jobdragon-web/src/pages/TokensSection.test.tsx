@@ -12,7 +12,7 @@ vi.mock("../api/endpoints", () => ({ api: mocks }));
 const active = {
   id: "t1",
   name: "MCP do Claude",
-  prefix: "jdq_abc123…",
+  prefix: "jobdragon_abc123…",
   createdAt: "2026-11-06T10:00:00Z",
   expiresAt: "2027-02-04T10:00:00Z",
   lastUsedAt: null,
@@ -36,15 +36,15 @@ describe("tokens de acesso pessoal", () => {
   });
 
   it("lista sem o valor e mostra o token criado uma única vez", async () => {
-    mocks.createToken.mockResolvedValue({ data: { token: { ...active, id: "t2", name: "Congo" }, value: "jdq_" + "x".repeat(43) } });
+    mocks.createToken.mockResolvedValue({ data: { token: { ...active, id: "t2", name: "Integracao" }, value: "jobdragon_" + "x".repeat(43) } });
     renderSection();
     expect(await screen.findByText("MCP do Claude")).toBeTruthy();
-    expect(screen.getByText("jdq_abc123…")).toBeTruthy();
+    expect(screen.getByText("jobdragon_abc123…")).toBeTruthy();
 
-    await userEvent.type(screen.getByLabelText("Nome do token"), "Congo", { delay: null });
+    await userEvent.type(screen.getByLabelText("Nome do token"), "Integracao", { delay: null });
     await userEvent.click(screen.getByRole("button", { name: "Criar token" }));
-    await waitFor(() => expect(mocks.createToken).toHaveBeenCalledWith({ name: "Congo", days: 90 }));
-    expect((await screen.findByTestId("token-value")).textContent).toBe("jdq_" + "x".repeat(43));
+    await waitFor(() => expect(mocks.createToken).toHaveBeenCalledWith({ name: "Integracao", days: 90 }));
+    expect((await screen.findByTestId("token-value")).textContent).toBe("jobdragon_" + "x".repeat(43));
 
     await userEvent.click(screen.getAllByRole("button", { name: "×" })[0]!);
     expect(screen.queryByTestId("token-value")).toBeNull();

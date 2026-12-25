@@ -31,7 +31,7 @@ const registered = await call("POST", "/api/v1/auth/register", null, {
 check("conta de teste criada na API local", registered.status === 201, registered.status);
 const session = registered.body?.accessToken;
 const created = await call("POST", "/api/v1/tokens", session, { name: "Verificação MCP", days: 1 });
-check("token pessoal criado pela sessão", created.status === 201 && /^jdq_/.test(created.body?.value ?? ""), created.status);
+check("token pessoal criado pela sessão", created.status === 201 && /^jobdragon_/.test(created.body?.value ?? ""), created.status);
 const token = created.body?.value ?? "";
 await call("POST", "/api/v1/profiles", session, { name: "Java", seniority: "JUNIOR", desiredTitles: ["Desenvolvedora Java"] });
 

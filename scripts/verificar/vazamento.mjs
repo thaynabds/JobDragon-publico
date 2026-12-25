@@ -8,7 +8,7 @@ import { check, finish, ROOT, run } from "./lib.mjs";
 // Padrões montados em partes para este arquivo não casar consigo mesmo.
 const PERSONAL_EMAIL = new RegExp(["thaynabds", "tec@", "gmail\\.com"].join(""), "i");
 const SECRETS = [
-  ["token pessoal do Job Dragon", new RegExp("jdq" + "_[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])")],
+  ["token pessoal do Job Dragon", new RegExp("(?:jobdragon|jdq)" + "_[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])")],
   ["JWT", new RegExp("ey" + "J[A-Za-z0-9_-]{10,}\\.ey" + "J[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}")],
   ["chave privada", new RegExp("-----BEGIN [A-Z ]*PRIVATE" + " KEY")],
   ["token do GitHub", new RegExp("gh" + "[pousr]_[A-Za-z0-9]{30,}")],
@@ -27,7 +27,7 @@ const PHONE_BR = /(\+55\s?)?\(?\b\d{2}\)?\s?9\d{4}-?\d{4}\b/;
 const files = run("git", ["ls-files"]).stdout.split("\n").filter(Boolean);
 check(`arquivos versionados listados (${files.length})`, files.length > 100);
 
-const forbidden = files.filter((file) => /(^|\/)\.env$|^data\/|\.pem$|\.key$|id_rsa|id_ed25519|(^|\/)congo\.env$|mcp-token$/.test(file));
+const forbidden = files.filter((file) => /(^|\/)\.env$|^data\/|\.pem$|\.key$|id_rsa|id_ed25519|mcp-token$/.test(file));
 check("nenhum .env, dado local, chave ou token versionado", forbidden.length === 0, forbidden.join(" "));
 
 const textFiles = files.filter((file) => !/\.(png|jpg|jpeg|gif|ico|pdf|woff2?|jar|class)$/i.test(file) && existsSync(join(ROOT, file)));

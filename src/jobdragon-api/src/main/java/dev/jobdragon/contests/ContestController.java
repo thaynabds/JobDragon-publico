@@ -11,12 +11,16 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import dev.jobdragon.areas.AreaCatalog;
 import dev.jobdragon.common.security.CurrentUser;
+import dev.jobdragon.contests.ContestDtos.ContestKind;
 import dev.jobdragon.contests.ContestDtos.ContestRequest;
 import dev.jobdragon.contests.ContestDtos.ContestResponse;
+import dev.jobdragon.contests.ContestDtos.PrefillField;
 import dev.jobdragon.contests.ContestDtos.ScanResult;
 import dev.jobdragon.contests.ContestDtos.WatchRequest;
 import jakarta.validation.Valid;
@@ -35,9 +39,22 @@ class ContestController {
         this.currentUser = currentUser;
     }
 
+    /** Árvore de áreas e profissões para a seleção (mesma lista que o perfil aceita). */
+    @GetMapping("/areas")
+    List<AreaCatalog.Node> areas() {
+        return AreaCatalog.tree();
+    }
+
     @GetMapping
-    List<ContestResponse> list() {
-        return service.list(currentUser.id());
+    List<ContestResponse> list(@RequestParam(required = false) ContestKind kind,
+            @RequestParam(required = false) String area) {
+        return service.list(currentUser.id(), kind, area);
+    }
+
+    /** Valores do perfil para a página de inscrição; campos sensíveis vêm sem valor. */
+    @GetMapping("/{id}/prefill")
+    List<PrefillField> prefill(@PathVariable UUID id, @RequestParam UUID profileId) {
+        return service.prefill(currentUser.id(), id, profileId);
     }
 
     @GetMapping("/{id}")

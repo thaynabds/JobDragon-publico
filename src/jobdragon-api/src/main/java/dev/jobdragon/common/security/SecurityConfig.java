@@ -101,7 +101,7 @@ public class SecurityConfig {
     }
 
     /**
-     * Dois tipos de Bearer: o JWT do painel e o token pessoal ("jdq_…") das integrações. O prefixo só escolhe o
+     * Dois tipos de Bearer: o JWT do painel e o token pessoal ("jobdragon_…" ou o legado "jdq_…") das integrações. O prefixo só escolhe o
      * validador; cada um confere o token por completo e qualquer falha vira 401 sem detalhe.
      */
     static AuthenticationManagerResolver<HttpServletRequest> managerResolver(JwtDecoder jwtDecoder,
@@ -116,8 +116,8 @@ public class SecurityConfig {
         };
         return request -> {
             String header = request.getHeader(HttpHeaders.AUTHORIZATION);
-            boolean personal = header != null && header.regionMatches(true, 0, "Bearer " + PersonalTokenService.PREFIX, 0,
-                    7 + PersonalTokenService.PREFIX.length());
+            boolean personal = header != null && header.regionMatches(true, 0, "Bearer ", 0, 7)
+                    && PersonalTokenService.hasPersonalPrefix(header.substring(7));
             return personal ? tokenManager : jwtManager;
         };
     }

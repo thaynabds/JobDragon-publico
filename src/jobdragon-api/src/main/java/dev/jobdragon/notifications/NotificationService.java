@@ -56,6 +56,12 @@ public class NotificationService {
      * corrida na chave única (dois pedidos ao mesmo tempo) só descarta o repetido, sem afetar quem chamou.
      */
     public Optional<NotificationResponse> record(UUID userId, NotificationDraft draft) {
+        return record(userId, draft, null);
+    }
+
+    /** Igual ao anterior, com o endereço onde a pessoa deve agir; só http e https são guardados. */
+    public Optional<NotificationResponse> record(UUID userId, NotificationDraft draft, String actionUrl) {
+        String url = actionUrl != null && isWebAddress(actionUrl) ? actionUrl : null;
         try {
             return Optional.ofNullable(independent.execute(status -> {
                 if (notifications.existsByUserIdAndDedupeKey(userId, draft.dedupeKey())) {
@@ -68,9 +74,12 @@ public class NotificationService {
                 Settings settings = preferences.settings(userId);
                 boolean quiet = preferences.isQuiet(settings, preferences.zone(userId))
                         && !(draft.priority() == NotificationPriority.HIGH && settings.quietAllowHigh());
-                Notification saved = notifications.saveAndFlush(new Notification(userId, draft,
-                        preference.popup() && !quiet, preference.system() && !quiet, preference.sound() && !quiet,
-                        quiet, clock.instant()));
+                Notification notification = new Notification(userId, draft, preference.popup() && !quiet,
+                        preference.system() && !quiet, preference.sound() && !quiet, quiet, clock.instant());
+                if (url != null) {
+                    notification.withAction(url, null);
+                }
+                Notification saved = notifications.saveAndFlush(notification);
                 return NotificationResponse.of(saved);
             }));
         } catch (DataIntegrityViolationException ex) {

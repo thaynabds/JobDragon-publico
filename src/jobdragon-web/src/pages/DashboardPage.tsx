@@ -1,17 +1,21 @@
 import { api } from "../api/endpoints";
 import { Card, Loading, Notice, Stat } from "../components/ui";
 import { useI18n } from "../i18n/I18nContext";
+import { rotulosDo } from "../tour/guia";
+import { useGuia } from "../tour/GuiaContext";
 import { useAsync } from "../utils/useAsync";
 import { PendingList } from "./PendingList";
 import { QuickActions } from "./QuickActions";
 
 export function DashboardPage() {
-  const { t, errorMessage } = useI18n();
+  const { t, errorMessage, locale } = useI18n();
+  const { iniciar } = useGuia();
   const summary = useAsync(() => api.summary().then((r) => r.data), []);
 
   return (
     <div className="page">
       <h1>{t("dashboard.title")}</h1>
+      <p><button type="button" className="btn btn-ghost" onClick={iniciar} data-tour="iniciar-tutorial">{rotulosDo(locale).menu}</button></p>
       {summary.error ? <Notice tone="error">{errorMessage(summary.error)}</Notice> : null}
       {summary.loading && !summary.data ? <Loading /> : null}
       {summary.data && (

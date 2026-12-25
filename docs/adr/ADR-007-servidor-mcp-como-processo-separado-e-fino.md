@@ -9,7 +9,7 @@ A IA da própria pessoa precisa usar o Job Dragon sem ganhar acesso direto ao ba
 
 ## Decisão
 
-`jobdragon-mcp` fala stdio com o cliente de IA e chama a API REST com um token de acesso pessoal (`jdq_…`), revogável, guardado só como hash, que não cria outros tokens. Não há ferramenta de exclusão; argumentos são validados e respostas marcadas como dado não confiável.
+`jobdragon-mcp` fala stdio com o cliente de IA e chama a API REST com um token de acesso pessoal (`jobdragon_…`), revogável, guardado só como hash, que não cria outros tokens. Não há ferramenta de exclusão; argumentos são validados e respostas marcadas como dado não confiável.
 
 ## Alternativas consideradas
 

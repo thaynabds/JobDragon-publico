@@ -51,7 +51,7 @@ async function candidatar(tabId, endereco) {
 // A pessoa clicou em enviar na página: guarda as respostas digitadas e registra a candidatura como enviada.
 chrome.runtime.onMessage.addListener((mensagem, remetente) => {
   const tabId = remetente.tab?.id;
-  if (mensagem?.tipo !== "jdq-enviado-pela-pessoa" || tabId === undefined) return;
+  if (mensagem?.tipo !== "jobdragon-enviado-pela-pessoa" || tabId === undefined) return;
   (async () => {
     const url = (await lerEspera(sessao))[String(tabId)];
     if (!url) return;

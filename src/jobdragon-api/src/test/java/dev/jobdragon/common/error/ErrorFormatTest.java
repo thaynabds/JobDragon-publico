@@ -82,6 +82,15 @@ class ErrorFormatTest extends ApiTestSupport {
     }
 
     @Test
+    void instanceHasThePathButNeverTheQueryString() throws Exception {
+        String id = UUID.randomUUID().toString();
+        ResultActions result = mvc.perform(auth(get("/api/v1/profiles/" + id + "?token=segredo-123"), newUser()));
+        assertProblem(result, 404, "not_found");
+        result.andExpect(jsonPath("$.instance").value("/api/v1/profiles/" + id));
+        assertThat(result.andReturn().getResponse().getContentAsString()).doesNotContain("segredo-123", "token=");
+    }
+
+    @Test
     void jsonEscapingKeepsTheBodyValid() {
         assertThat(ProblemResponses.json("a\"b\\c<d\n")).isEqualTo("a\\\"b\\\\c\\u003cd\\u000a");
     }

@@ -1212,8 +1212,8 @@ body.aw-themed .link-button {
   }
 }
 
-.password-input { display: flex; gap: 0.5rem; align-items: center; }
-.password-input input { flex: 1; min-width: 0; }
+.password-input { position: relative; display: block; width: 100%; }
+.password-input input { width: 100%; min-width: 0; box-sizing: border-box; padding-right: 7.5rem; }
 .frequency-input { display: inline-flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
 .frequency-input input { width: 6rem; }
 .update-notice { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
@@ -1227,11 +1227,14 @@ body.aw-themed .link-button {
 @media print { .topbar, .menu-backdrop { display: none; } }
 
 .field-with-info { position: relative; }
-.info-tip { position: absolute; top: 0; right: 0; }
+/* Posição lógica: o "i" fica na ponta do campo (direita em LTR, esquerda em RTL). */
+.info-tip { position: absolute; top: 0; inset-inline-end: 0; }
 .info-tip button { width: 1.25rem; height: 1.25rem; padding: 0; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: inherit; font: italic 700 0.75rem serif; cursor: help; }
-.info-tip [role="tooltip"] { display: none; position: absolute; z-index: 50; right: 0; top: 1.5rem; width: min(280px, 70vw); padding: 0.5rem 0.75rem; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); box-shadow: 0 4px 16px rgb(0 0 0 / 25%); font-size: 0.85rem; font-weight: 400; }
+.info-tip [role="tooltip"] { display: none; position: absolute; z-index: 50; inset-inline-end: 0; top: 1.5rem; width: min(280px, 70vw); padding: 0.5rem 0.75rem; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); box-shadow: 0 4px 16px rgb(0 0 0 / 25%); font-size: 0.85rem; font-weight: 400; }
 .info-tip:hover [role="tooltip"], .info-tip:focus-within [role="tooltip"] { display: block; }
 .info-tip.inline { position: relative; display: inline-block; margin-left: 0.35rem; }
+/* Reserva espaço na ponta do rótulo para o "i" não cobrir o texto, em LTR e em RTL. */
+.field-with-info > .field > .field-label { padding-inline-end: 1.5rem; }
 
 /* Responsividade: nada estoura a largura da tela, de 320 px a monitores largos. */
 html { -webkit-text-size-adjust: 100%; }
@@ -1242,12 +1245,14 @@ input, select, textarea { max-width: 100%; min-width: 0; }
 .shell, .content, .page, .card, .form-grid > *, .form-row > *, .two-columns > * { min-width: 0; }
 .content { padding: clamp(0.75rem, 2.5vw, 2rem) clamp(0.75rem, 3vw, 2.5rem) 6rem; }
 .page { width: 100%; max-width: 1400px; margin-inline: auto; }
+/* O botão de acessibilidade fica no canto inferior direito; a última linha da página sobe acima dele ao rolar. */
+.page, .auth-page { padding-bottom: 6rem; }
 .update-notice { width: 100%; max-width: 1400px; margin-inline: auto; }
 .table-scroll { max-width: 100%; -webkit-overflow-scrolling: touch; }
 .table { min-width: 100%; }
 .page-header h1 { min-width: 0; }
 .form-row .field, .form-row .field-with-info { flex: 1 1 min(220px, 100%); min-width: 0; }
-.password-input button { white-space: nowrap; flex: none; }
+.password-input button { position: absolute; right: 0.3rem; top: 50%; transform: translateY(-50%); white-space: nowrap; padding: 0.25rem 0.6rem; }
 /* Fixo na janela: nunca empurra a página nem cria rolagem horizontal, em qualquer largura. */
 .bell-panel { position: fixed; top: 3.75rem; left: auto; right: 8px; width: min(420px, calc(100vw - 16px)); max-width: calc(100vw - 16px); max-height: min(80vh, 640px); overflow-x: hidden; overflow-y: auto; }
 .info-tip [role="tooltip"] { max-width: calc(100vw - 32px); }
@@ -1273,7 +1278,7 @@ input, select, textarea { max-width: 100%; min-width: 0; }
   .bell-panel { position: fixed; top: 3.75rem; left: 8px; right: 8px; width: auto; }
   .frequency-input input { flex: 1 1 5rem; width: auto; }
   .frequency-input select { flex: 1 1 7rem; }
-  .auth-page { padding: 0.75rem 0.75rem 5rem; }
+  .auth-page { padding: 0.75rem 0.75rem 6rem; }
   .auth-card { width: 100%; }
 }
 
@@ -1447,3 +1452,37 @@ body.aw-themed .bell-panel {
 .guia-caixa p { margin: 0; }
 .guia-acoes { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; }
 body.aw-themed .guia-caixa { background: var(--aw-surface, var(--surface)); color: var(--aw-text, var(--text)); }
+
+/* Análise do currículo (#256). */
+.analysis-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 16px;
+}
+
+.analysis-list {
+  padding-left: 1.2em;
+  overflow-wrap: anywhere;
+}
+
+.analysis-list li {
+  margin-bottom: 6px;
+}
+
+.analysis-list.good li::marker {
+  color: var(--good);
+}
+
+.analysis-list.warn li::marker {
+  color: var(--warn);
+}
+
+.analysis-meter {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: 10px;
+  margin: 6px 0;
+  accent-color: var(--good);
+}
+

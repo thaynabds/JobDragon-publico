@@ -34,14 +34,14 @@ class PersonalTokenIntegrationTest extends ApiTestSupport {
     void tokenIsShownOnceStoredHashedAndWorksForTheApi() throws Exception {
         String session = newUser();
         String[] token = create(session, "MCP do Claude");
-        assertThat(token[1]).startsWith("jdq_").hasSize(47);
+        assertThat(token[1]).startsWith("jobdragon_").hasSize(53);
 
         getJson(session, "/api/v1/tokens")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].name").value("MCP do Claude"))
                 .andExpect(jsonPath("$[0].active").value(true))
                 .andExpect(jsonPath("$[0].value").doesNotExist())
-                .andExpect(jsonPath("$[0].prefix").value(token[1].substring(0, 10) + "…"));
+                .andExpect(jsonPath("$[0].prefix").value(token[1].substring(0, PersonalTokenService.PREFIX.length() + 6) + "…"));
         List<Map<String, Object>> rows = jdbc.queryForList("select * from personal_token where id = ?",
                 java.util.UUID.fromString(token[0]));
         assertThat(rows).hasSize(1);
@@ -56,7 +56,7 @@ class PersonalTokenIntegrationTest extends ApiTestSupport {
     @Test
     void tokenCannotManageTokens() throws Exception {
         String session = newUser();
-        String[] token = create(session, "Congo");
+        String[] token = create(session, "Integracao");
         postJson(token[1], "/api/v1/tokens", "{\"name\":\"outro\"}").andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("session_required"));
         getJson(token[1], "/api/v1/tokens").andExpect(status().isForbidden());
@@ -75,8 +75,8 @@ class PersonalTokenIntegrationTest extends ApiTestSupport {
                 java.sql.Timestamp.from(java.time.Instant.now().minusSeconds(60)), java.util.UUID.fromString(expired[0]));
         getJson(expired[1], "/api/v1/profiles").andExpect(status().isUnauthorized());
 
-        getJson("jdq_" + "A".repeat(43), "/api/v1/profiles").andExpect(status().isUnauthorized());
-        getJson("jdq_curto", "/api/v1/profiles").andExpect(status().isUnauthorized());
+        getJson("jobdragon_" + "A".repeat(43), "/api/v1/profiles").andExpect(status().isUnauthorized());
+        getJson("jobdragon_curto", "/api/v1/profiles").andExpect(status().isUnauthorized());
         getJson(session, "/api/v1/tokens").andExpect(jsonPath("$[?(@.name=='Revogado')].active").value(hasItem(false)));
     }
 

@@ -5,7 +5,7 @@ import { api } from "../api/endpoints";
 import type { NotificationItem } from "../api/types";
 import { useI18n } from "../i18n/I18nContext";
 import { useNotifications } from "./NotificationsContext";
-import { notificationLink, notificationText, notificationTitle } from "./text";
+import { notificationLink, notificationText, notificationTitle, externalLink } from "./text";
 
 /** Sino com contador e histórico dos avisos. */
 export function Bell() {
@@ -101,6 +101,17 @@ export function Bell() {
                     <small className="muted">{formatDate(item.createdAt, true)}</small>
                   </div>
                   <div className="bell-item-actions">
+                    {externalLink(item) && (
+                      <a
+                        className="btn"
+                        href={externalLink(item)!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => void act(api.markRead(item.id))}
+                      >
+                        {t("common.open")}
+                      </a>
+                    )}
                     {link && (
                       <Link
                         to={link}

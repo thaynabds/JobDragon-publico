@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 
 import { api } from "../api/endpoints";
 import { DOCUMENT_KINDS, type DocumentKind, type DocumentReading, type ResumeItem, type Profile, type StoredDocument } from "../api/types";
@@ -125,6 +126,9 @@ export function DocumentsSection({ profileId, onAdded }: { profileId: string; on
     <Card title={t("documents.title")}>
       <p className="muted small">{t("documents.intro")}</p>
       <p className="small"><strong>{t("documents.formats")}</strong></p>
+      <p className="small">
+        <Link to={`/carreira?perfil=${encodeURIComponent(profileId)}`}>{t("analysis.fromDocuments")}</Link>
+      </p>
       {notice && (
         <Notice tone={notice.tone} onClose={() => setNotice(null)}>
           {notice.text}

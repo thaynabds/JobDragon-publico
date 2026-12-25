@@ -25,6 +25,9 @@ import dev.jobdragon.jobs.JobRequirement;
 import dev.jobdragon.jobs.JobService;
 import dev.jobdragon.common.text.TextLanguage;
 import dev.jobdragon.jobs.JobSnapshot;
+import dev.jobdragon.matching.MatchResult;
+import dev.jobdragon.matching.MatchingEngine;
+import dev.jobdragon.profiles.ProfileSnapshot;
 import dev.jobdragon.profiles.ProfileDtos.LanguageView;
 import dev.jobdragon.profiles.ProfileOptions;
 import dev.jobdragon.profiles.ProfileOptions.ResumeField;
@@ -43,6 +46,8 @@ import dev.jobdragon.profiles.ProfileService;
 public class CareerService {
 
     static final int MARKET_POOL = 300;
+    static final int MIN_FIT_SCORE = 50;
+    static final int MAX_FITS = 5;
 
     public record ResumeSkill(String name, int level, String time, boolean highlighted) {
     }
@@ -77,11 +82,12 @@ public class CareerService {
     private final ProfileService profiles;
     private final JobService jobs;
     private final TranslationService translator;
-
     private final Limites limites;
+    private final MatchingEngine matching;
 
-    CareerService(ProfileService profiles, JobService jobs, TranslationService translator, Limites limites) {
+    CareerService(ProfileService profiles, JobService jobs, TranslationService translator, MatchingEngine matching, Limites limites) {
         this.limites = limites;
+        this.matching = matching;
         this.profiles = profiles;
         this.jobs = jobs;
         this.translator = translator;
@@ -351,6 +357,29 @@ public class CareerService {
                             + (p.salaryCurrency() == null ? "" : " " + p.salaryCurrency()) + ". Veja a faixa das vagas coletadas em Carreira."));
         }
         return List.copyOf(list);
+    }
+
+    /**
+     * Análise do currículo (issue #256): pontos fortes e fracos, áreas onde o perfil rende mais e as vagas coletadas
+     * que mais combinam. Perfil de outra conta responde 404 por {@link ProfileService#get}.
+     */
+    public ResumeAnalyzer.Analysis analysis(UUID userId, UUID profileId) {
+        ProfileResponse profile = profiles.get(userId, profileId);
+        ProfileSnapshot snapshot = profiles.snapshot(userId, profileId);
+        Map<String, Integer> demand = new LinkedHashMap<>();
+        List<ResumeAnalyzer.JobFit> fits = new ArrayList<>();
+        List<JobSnapshot> recent = jobs.recentSnapshots(userId, MARKET_POOL);
+        for (JobSnapshot job : recent) {
+            job.requirements().stream().map(JobSnapshot.Requirement::skill).filter(java.util.Objects::nonNull)
+                    .map(SkillNormalizer::normalize).distinct().forEach(skill -> demand.merge(skill, 1, Integer::sum));
+            MatchResult result = matching.evaluate(snapshot, job);
+            if (result.score() != null && result.score() >= MIN_FIT_SCORE && result.blockers().isEmpty()) {
+                fits.add(new ResumeAnalyzer.JobFit(job.id(), job.title(), job.company(), result.score(), result.recommendation().name()));
+            }
+        }
+        fits.sort(Comparator.comparing(ResumeAnalyzer.JobFit::score, Comparator.reverseOrder()).thenComparing(ResumeAnalyzer.JobFit::title,
+                Comparator.nullsLast(Comparator.naturalOrder())));
+        return ResumeAnalyzer.analyze(profile, demand, recent.size(), fits.subList(0, Math.min(MAX_FITS, fits.size())), LocalDate.now());
     }
 
     /** Faixa salarial das vagas coletadas da conta com cargo parecido, por moeda e período. */

@@ -186,6 +186,7 @@ export interface ProfileFields {
   restrictions: string | null;
   preferredLanguage: string;
   desiredTitles: string[];
+  areas: string[];
   locations: string[];
   workModes: WorkMode[];
   entries: Entry[];
@@ -355,6 +356,37 @@ export interface SkillDemand {
   jobs: number;
   percent: number;
   inProfile: boolean;
+}
+
+/** Análise do currículo (#256): códigos que o painel traduz, com valores tirados do próprio perfil. */
+export interface AnalysisPoint {
+  code: string;
+  params: Record<string, string>;
+}
+
+export interface AreaFit {
+  area: string;
+  percent: number;
+  matched: string[];
+  missing: string[];
+  experience: boolean;
+}
+
+export interface JobFit {
+  jobId: string;
+  title: string | null;
+  company: string | null;
+  score: number;
+  recommendation: string;
+}
+
+export interface ResumeAnalysis {
+  score: number;
+  strengths: AnalysisPoint[];
+  weaknesses: AnalysisPoint[];
+  areas: AreaFit[];
+  jobs: JobFit[];
+  jobsSeen: number;
 }
 
 export const DOCUMENT_KINDS = ["RESUME", "COVER_LETTER", "CERTIFICATE", "DIPLOMA", "TRANSCRIPT", "MEDICAL_REPORT", "OTHER"] as const;
@@ -800,6 +832,7 @@ export interface NotificationItem {
   deliveredAt: string | null;
   readAt: string | null;
   snoozedUntil: string | null;
+  actionUrl?: string | null;
 }
 
 export interface NotificationList {
@@ -939,6 +972,51 @@ export interface ContestInput {
   validUntil: string | null;
   notes: string | null;
   stages: ContestStage[];
+  kind: ContestKind;
+  areas: string[];
+}
+
+/** Tipo da oportunidade: concurso, hackathon, bootcamp, programa de trainee ou outro programa. */
+export type ContestKind = "CONCURSO" | "HACKATHON" | "BOOTCAMP" | "TRAINEE" | "PROGRAMA";
+
+/** Área ou profissão; a árvore vem de GET /api/v1/contests/areas. */
+export interface AreaNode {
+  code: string;
+  name: string;
+  children: AreaNode[];
+}
+
+/** Valor sugerido para um campo de inscrição: vem do perfil ou do concurso, ou fica para a pessoa (value null). */
+export interface PrefillField {
+  field: string;
+  value: string | null;
+  source: "PERFIL" | "CONCURSO" | "PESSOA";
+}
+
+/** Fonte que a pessoa cadastra para acompanhar oportunidades. A frequência é em horas (de 6 a 168). */
+export interface ContestSource {
+  id: string;
+  name: string;
+  kind: ContestKind;
+  url: string;
+  frequencyHours: number;
+  enabled: boolean;
+  lastCheckedAt: string | null;
+  lastStatus: string | null;
+}
+
+export interface ContestSourceInput {
+  name: string;
+  kind: ContestKind;
+  url: string;
+  frequencyHours: number;
+  enabled?: boolean;
+}
+
+export interface ContestSourceUpdate {
+  name?: string;
+  frequencyHours?: number;
+  enabled?: boolean;
 }
 
 export interface Contest extends ContestInput {

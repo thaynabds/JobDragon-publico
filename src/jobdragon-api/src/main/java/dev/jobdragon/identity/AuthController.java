@@ -48,7 +48,7 @@ import jakarta.validation.Valid;
 class AuthController {
 
     static final String REFRESH_COOKIE = "jobdragon_rt";
-    private static final String REMEMBER_COOKIE = "jdq_remember";
+    private static final String REMEMBER_COOKIE = "jobdragon_remember";
     private static final String COOKIE_PATH = "/api/v1/auth";
 
     private final AuthService auth;

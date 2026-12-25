@@ -37,6 +37,10 @@ export function notificationText(n: NotificationItem, t: T, label: Label, format
     case "SOURCE_FAILING":
       return t("notif.msg.SOURCE_FAILING", { source: n.title ?? "", detail: n.detail ?? "" });
     case "SOURCE_TO_CHECK":
+      // Item achado numa fonte de concursos: título, fonte e endereço, sem frase a traduzir.
+      if (externalLink(n)) {
+        return `${n.title ?? ""} (${n.company ?? ""}) — ${externalLink(n)}`;
+      }
       return t("notif.msg.SOURCE_TO_CHECK", { source: n.title ?? "", kind: n.company ?? "" });
     case "NO_UPDATE":
       return t("notif.msg.NO_UPDATE", { who: name });
@@ -47,6 +51,11 @@ export function notificationText(n: NotificationItem, t: T, label: Label, format
     default:
       return n.message;
   }
+}
+
+/** Endereço externo do aviso, só se for http ou https. */
+export function externalLink(n: Pick<NotificationItem, "actionUrl">): string | null {
+  return n.actionUrl && /^https?:\/\//i.test(n.actionUrl) ? n.actionUrl : null;
 }
 
 /** Para onde o aviso leva no painel. Ids vêm da API e são codificados na URL. */

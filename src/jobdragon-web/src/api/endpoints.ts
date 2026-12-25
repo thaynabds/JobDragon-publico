@@ -46,6 +46,7 @@ import type {
   SimilarBasis,
   SimilarJob,
   SkillDemand,
+  ResumeAnalysis,
   SuggestedAnswer,
   Source,
   SourceInput,
@@ -55,7 +56,19 @@ import type {
   TransitionResult,
   SystemVersion,
 } from "./types";
-import type { Contest, ContestInput, DocumentosPessoais, TwoFactorChallenge, TwoFactorSetup, TwoFactorStatus } from "./types";
+import type {
+  AreaNode,
+  Contest,
+  ContestInput,
+  ContestSource,
+  ContestSourceInput,
+  ContestSourceUpdate,
+  DocumentosPessoais,
+  PrefillField,
+  TwoFactorChallenge,
+  TwoFactorSetup,
+  TwoFactorStatus,
+} from "./types";
 
 const id = (value: string) => encodeURIComponent(value);
 
@@ -154,6 +167,7 @@ export const api = {
   coverLetter: (profileId: string, jobId?: string) => request<CoverLetter>(`/api/v1/profiles/${id(profileId)}/cover-letter${query({ jobId })}`),
   interview: (jobId: string, profileId: string) => request<InterviewQuestion[]>(`/api/v1/jobs/${id(jobId)}/interview${query({ profileId })}`),
   careerSalary: (params: { title?: string }) => request<SalaryStats[]>(`/api/v1/career/salary${query(params)}`),
+  resumeAnalysis: (profileId: string) => request<ResumeAnalysis>(`/api/v1/profiles/${id(profileId)}/analysis`),
   careerSkills: (params: { profileId?: string; title?: string }) => request<SkillDemand[]>(`/api/v1/career/skills${query(params)}`),
   profileDocuments: (profileId: string) => request<StoredDocument[]>(`/api/v1/profiles/${id(profileId)}/documents`),
   saveProfileDocument: (profileId: string, kind: DocumentKind, file: File) => {
@@ -256,12 +270,20 @@ export const api = {
   storage: () => request<{ usedBytes: number; limitBytes: number }>("/api/v1/me/armazenamento"),
   exportData: (currentPassword: string) => postForBlob("/api/v1/me/exportar", { currentPassword }),
   contests: () => request<Contest[]>("/api/v1/contests"),
+  contestAreas: () => request<AreaNode[]>("/api/v1/contests/areas"),
+  contestPrefill: (contestId: string, profileId: string) =>
+    request<PrefillField[]>(`/api/v1/contests/${id(contestId)}/prefill?profileId=${id(profileId)}`),
   createContest: (body: ContestInput) => request<Contest>("/api/v1/contests", { method: "POST", body }),
   updateContest: (contestId: string, body: ContestInput) => request<Contest>(`/api/v1/contests/${id(contestId)}`, { method: "PUT", body }),
   deleteContest: (contestId: string) => request<void>(`/api/v1/contests/${id(contestId)}`, { method: "DELETE" }),
   addContestWatch: (contestId: string, url: string) => request<Contest>(`/api/v1/contests/${id(contestId)}/watches`, { method: "POST", body: { url } }),
   deleteContestWatch: (contestId: string, watchId: string) => request<void>(`/api/v1/contests/${id(contestId)}/watches/${id(watchId)}`, { method: "DELETE" }),
   scanContest: (contestId: string) => request<unknown>(`/api/v1/contests/${id(contestId)}/scan`, { method: "POST", body: {} }),
+  contestSources: () => request<ContestSource[]>("/api/v1/contest-sources"),
+  createContestSource: (body: ContestSourceInput) => request<ContestSource>("/api/v1/contest-sources", { method: "POST", body }),
+  updateContestSource: (sourceId: string, body: ContestSourceUpdate) =>
+    request<ContestSource>(`/api/v1/contest-sources/${id(sourceId)}`, { method: "PATCH", body }),
+  deleteContestSource: (sourceId: string) => request<void>(`/api/v1/contest-sources/${id(sourceId)}`, { method: "DELETE" }),
   recoveryStatus: () => request<{ remaining: number }>("/api/v1/me/recovery-codes"),
   newRecoveryCodes: (currentPassword: string) => request<{ codes: string[] }>("/api/v1/me/recovery-codes", { method: "POST", body: { currentPassword } }),
   currencyRates: () => request<{ base: string; updatedAt: string; rates: Record<string, number> }>("/api/v1/currency/rates"),

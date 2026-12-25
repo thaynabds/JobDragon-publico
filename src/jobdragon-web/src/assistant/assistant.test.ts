@@ -1,5 +1,5 @@
 import type { Client } from "@mcp/client";
-import { TOOLS } from "@mcp/tools";
+import { needsConfirmation, TOOLS } from "@mcp/tools";
 import { describe, expect, it, vi } from "vitest";
 
 import { AI_HOSTS } from "./hosts";
@@ -27,7 +27,14 @@ describe("laço do chat com a IA", () => {
     const specs = toolSpecs();
     expect(specs).toHaveLength(TOOLS.length);
     expect(specs.find((s) => s.name === "jobdragon_ver_vaga")?.parameters).toMatchObject({ type: "object" });
-    expect(specs.some((s) => /apagar|excluir|token/i.test(s.name))).toBe(false);
+    // Só as duas exclusões listadas apagam dados, e cada uma pede confirmação antes de rodar.
+    const exclusoes = ["jobdragon_fonte_excluir", "jobdragon_concurso_excluir"];
+    for (const nome of exclusoes) {
+      const tool = TOOLS.find((t) => t.name === nome);
+      expect(tool && needsConfirmation(tool)).toBe(true);
+    }
+    const outras = specs.filter((s) => !exclusoes.includes(s.name));
+    expect(outras.some((s) => /apagar|excluir|delete|remover|token|senha/i.test(s.name))).toBe(false);
   });
 
   it("executa ferramenta de leitura sem pedir confirmação e devolve o resultado como dado não confiável", async () => {

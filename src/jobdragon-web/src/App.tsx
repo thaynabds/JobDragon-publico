@@ -1,5 +1,5 @@
 import { AssistantsPage } from "./pages/AssistantsPage";
-import { ContestsPage } from "./pages/ContestsPage";
+import { ContestsPage, EXAM_KINDS, PROGRAM_KINDS } from "./pages/ContestsPage";
 import { HelpPage } from "./pages/HelpPage";
 import { ScreeningPage } from "./pages/ScreeningPage";
 import type { ComponentType, ReactElement } from "react";
@@ -77,7 +77,8 @@ function Routed() {
         <Route path="carreira" element={<CareerPage />} />
         <Route path="assistentes" element={<AssistantsPage />} />
         <Route path="triagem" element={<ScreeningPage />} />
-        <Route path="concursos" element={<ContestsPage />} />
+        <Route path="concursos" element={<ContestsPage kinds={EXAM_KINDS} />} />
+        <Route path="hackathons" element={<ContestsPage kinds={PROGRAM_KINDS} />} />
         <Route path="ajuda" element={<HelpPage />} />
         <Route path="tutorial" element={<TutorialPage />} />
         <Route path="configuracoes" element={<SettingsPage />} />

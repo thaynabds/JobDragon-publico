@@ -230,10 +230,30 @@ function chaveDoIdioma(locale: string): string {
   return achado ?? "en";
 }
 
+/** Texto do passo que aponta para o prompt de configuração (fica na Ajuda). Traduzido para os 13 idiomas do painel. */
+const PASSO_PROMPT: Record<string, Pick<PassoGuia, "titulo" | "texto">> = {
+  "pt-BR": { titulo: "Configure tudo com a sua IA", texto: "Copie o prompt do cartão na Ajuda e cole numa IA que tenha o MCP do Job Dragon. Ela pergunta os seus dados e configura as telas por você, só gravando depois do seu ok." },
+  en: { titulo: "Set up everything with your AI", texto: "Copy the prompt on the Help card and paste it into an AI that has the Job Dragon MCP. It asks for your details and sets up the screens for you, saving only after you approve." },
+  es: { titulo: "Configure todo con su IA", texto: "Copie el prompt de la tarjeta de Ayuda y péguelo en una IA que tenga el MCP de Job Dragon. Le pregunta sus datos y configura las pantallas por usted, guardando solo después de su aprobación." },
+  fr: { titulo: "Configurez tout avec votre IA", texto: "Copiez le prompt de la carte Aide et collez-le dans une IA qui a le MCP de Job Dragon. Elle vous demande vos informations et configure les écrans à votre place, en n'enregistrant qu'après votre accord." },
+  it: { titulo: "Configura tutto con la tua IA", texto: "Copia il prompt nella scheda Aiuto e incollalo in un'IA che abbia l'MCP di Job Dragon. Ti chiede i tuoi dati e configura le schermate per te, salvando solo dopo la tua approvazione." },
+  zh: { titulo: "用你的 AI 完成全部设置", texto: "复制“帮助”卡片上的提示词，粘贴到带有 Job Dragon MCP 的 AI 中。它会询问你的信息并替你配置各个页面，只有在你确认后才会保存。" },
+  ja: { titulo: "AI でまとめて設定する", texto: "「ヘルプ」カードのプロンプトをコピーし、Job Dragon の MCP を持つ AI に貼り付けてください。AI があなたの情報を尋ね、画面を代わりに設定します。保存はあなたが承認した後だけです。" },
+  hi: { titulo: "अपने AI से सब कुछ सेट करें", texto: "सहायता कार्ड पर दिया प्रॉम्प्ट कॉपी करें और Job Dragon MCP वाले AI में चिपकाएँ। वह आपकी जानकारी पूछेगा और आपके लिए स्क्रीन सेट करेगा; आपकी मंज़ूरी के बाद ही सहेजेगा।" },
+  ar: { titulo: "اضبط كل شيء مع الذكاء الاصطناعي", texto: "انسخ التعليمات الموجودة في بطاقة المساعدة والصقها في ذكاء اصطناعي يدعم MCP الخاص بـ Job Dragon. سيسألك عن بياناتك ويضبط الشاشات نيابةً عنك، ولن يحفظ إلا بعد موافقتك." },
+  bn: { titulo: "আপনার AI দিয়ে সবকিছু সেট করুন", texto: "সহায়তা কার্ডের প্রম্পটটি কপি করে Job Dragon MCP আছে এমন একটি AI-তে পেস্ট করুন। এটি আপনার তথ্য জিজ্ঞাসা করবে এবং আপনার হয়ে স্ক্রিনগুলো সাজাবে; আপনার অনুমোদনের পরেই সংরক্ষণ করবে।" },
+  ru: { titulo: "Настройте всё с помощью ИИ", texto: "Скопируйте промпт из карточки «Помощь» и вставьте его в ИИ с MCP Job Dragon. Он спросит ваши данные и настроит экраны за вас, сохраняя только после вашего одобрения." },
+  id: { titulo: "Atur semuanya dengan AI Anda", texto: "Salin prompt di kartu Bantuan dan tempelkan ke AI yang punya MCP Job Dragon. AI akan menanyakan data Anda dan mengatur layar untuk Anda, menyimpan hanya setelah Anda setujui." },
+  ur: { titulo: "اپنے AI سے سب کچھ ترتیب دیں", texto: "مدد کے کارڈ پر موجود پرامپٹ کاپی کریں اور Job Dragon MCP والے AI میں چسپاں کریں۔ وہ آپ کی معلومات پوچھے گا اور آپ کے لیے اسکرینیں ترتیب دے گا، اور صرف آپ کی منظوری کے بعد محفوظ کرے گا۔" },
+};
+
 /** Passos do tutorial no idioma pedido (rotas e destaques são os mesmos em todos). */
 export function passosDo(locale: string): PassoGuia[] {
   const textos = TEXTOS[chaveDoIdioma(locale)] ?? TEXTOS.en!;
-  return ROTAS.map((r, i) => ({ ...r, ...textos.passos[i]! }));
+  const passos = ROTAS.map((r, i) => ({ ...r, ...textos.passos[i]! }));
+  // O passo do prompt entra antes da Ajuda. Idiomas sem texto próprio para ele usam o inglês, como os demais textos.
+  const prompt = PASSO_PROMPT[chaveDoIdioma(locale)] ?? PASSO_PROMPT.en!;
+  return [...passos.slice(0, 6), { rota: "/ajuda", alvo: "prompt-configuracao", ...prompt }, passos[6]!];
 }
 
 /** Rótulos dos botões e do menu, no mesmo idioma dos passos. */

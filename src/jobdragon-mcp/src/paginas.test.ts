@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { TOOLS } from "./tools.js";
 
 // Ferramentas das telas da conta. Regras: leitura de tudo da própria conta; ações do dia a dia; nada de senha,
-// 2FA, códigos de recuperação, tokens, exclusão ou exportação por aqui.
+// 2FA, códigos de recuperação, tokens, exclusão da conta ou exportação por aqui.
 const NOVAS = [
   "jobdragon_conta_ver",
   "jobdragon_notificacoes_listar",
@@ -53,7 +53,8 @@ describe("telas da conta pelo MCP", () => {
   });
 
   it("nenhuma ferramenta mexe em senha, 2FA, tokens, exclusão ou exportação de conta", () => {
-    const proibido = /senha|password|2fa|dois_fatores|recuperacao|token|excluir|apagar_conta|delete_account|exportar/i;
+    // Exclusão de item (fonte ou concurso) é permitida, com confirmação; o que fica proibido é excluir a conta.
+    const proibido = /senha|password|2fa|dois_fatores|recuperacao|token|excluir_conta|apagar_conta|delete_account|exportar/i;
     for (const t of TOOLS) {
       expect(proibido.test(t.name), t.name).toBe(false);
     }

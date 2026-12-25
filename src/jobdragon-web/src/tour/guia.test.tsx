@@ -33,8 +33,8 @@ describe("quando o tutorial aparece", () => {
 
 describe("textos do tutorial", () => {
   it("tem os mesmos passos em português e em inglês, com rótulos de botão", () => {
-    expect(passosDo("pt-BR")).toHaveLength(7);
-    expect(passosDo("en")).toHaveLength(7);
+    expect(passosDo("pt-BR")).toHaveLength(8);
+    expect(passosDo("en")).toHaveLength(8);
     expect(rotulosDo("pt-BR").pular).toBe("Pular tutorial");
     expect(rotulosDo("en").pular).toBe("Skip tutorial");
   });
@@ -95,17 +95,17 @@ describe("tutorial guiado na tela", () => {
       await usuario.click(screen.getByRole("button", { name: "abrir guia" }));
     });
     expect(screen.getByText("Bem-vinda ao Job Dragon")).toBeTruthy();
-    expect(screen.getByText("Passo 1 de 7")).toBeTruthy();
+    expect(screen.getByText("Passo 1 de 8")).toBeTruthy();
   });
 
   it("avança pelos passos e fecha no último", async () => {
     const usuario = userEvent.setup();
     montar();
     await screen.findByRole("dialog");
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 7; i++) {
       await usuario.click(screen.getByRole("button", { name: "Próximo" }));
     }
-    expect(screen.getByText("Passo 7 de 7")).toBeTruthy();
+    expect(screen.getByText("Passo 8 de 8")).toBeTruthy();
     await usuario.click(screen.getByRole("button", { name: "Concluir" }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });

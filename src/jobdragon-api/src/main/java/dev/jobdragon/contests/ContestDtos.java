@@ -19,6 +19,13 @@ public final class ContestDtos {
 
     public enum StageStatus { PLANNED, OPEN, DONE, MISSED, NOT_APPLICABLE }
 
+    /** Tipo da oportunidade: a mesma vigilância de páginas, etapas e menções vale para todos. */
+    public enum ContestKind { CONCURSO, HACKATHON, BOOTCAMP, TRAINEE, PROGRAMA }
+
+    /** Campo de inscrição: valor vindo do perfil, ou sem valor quando a pessoa precisa preencher. */
+    public record PrefillField(String field, String value, String source) {
+    }
+
     public record Stage(
             @NotBlank @Size(max = 160) String title,
             LocalDate date,
@@ -40,7 +47,9 @@ public final class ContestDtos {
             @Size(max = 160) @Pattern(regexp = "\\S+(\\s+\\S+)+", message = "Informe nome e sobrenome") String searchName,
             LocalDate validUntil,
             @Size(max = 4000) String notes,
-            @Size(max = 60) List<@Valid @NotNull Stage> stages) {
+            @Size(max = 60) List<@Valid @NotNull Stage> stages,
+            ContestKind kind,
+            @Size(max = 30) List<@NotBlank @Size(max = 40) String> areas) {
     }
 
     public record WatchRequest(@NotBlank @Size(max = 2048) String url, @Size(max = 120) String label) {
@@ -57,7 +66,8 @@ public final class ContestDtos {
 
     public record ContestResponse(UUID id, String name, String organ, String board, String notice, String roleName,
             String stateCode, String city, String registration, String searchName, LocalDate validUntil, String notes,
-            List<Stage> stages, List<WatchView> watches, List<DocumentView> documents, List<MatchView> matches) {
+            List<Stage> stages, List<WatchView> watches, List<DocumentView> documents, List<MatchView> matches,
+            ContestKind kind, List<String> areas) {
     }
 
     public record ScanResult(int pages, int changed, int documents, int matches, int unread) {

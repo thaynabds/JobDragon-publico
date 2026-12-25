@@ -22,8 +22,8 @@ import dev.jobdragon.sources.collect.BoundedHttpFetcher;
 @Service
 public class SystemVersionService {
 
-    static final URI LATEST = URI.create("https://api.github.com/repos/thaynabds/JobDragonQuest-publico/releases/latest");
-    private static final String RELEASES = "https://github.com/thaynabds/JobDragonQuest-publico/releases/tag/v";
+    static final URI LATEST = URI.create("https://api.github.com/repos/thaynabds/JobDragon-publico/releases/latest");
+    private static final String RELEASES = "https://github.com/thaynabds/JobDragon-publico/releases/tag/v";
     private static final Duration CACHE = Duration.ofHours(6);
     private static final Pattern TAG = Pattern.compile("\"tag_name\"\\s*:\\s*\"v(\\d{1,4}\\.\\d{1,4}\\.\\d{1,4})\"");
 
