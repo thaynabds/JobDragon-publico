@@ -68,7 +68,7 @@ class ContestSourceScannerTest extends ApiTestSupport {
 
         getJson(token, "/api/v1/contest-sources").andExpect(jsonPath("$[0].lastStatus").value("OK"));
         getJson(token, "/api/v1/notifications")
-                .andExpect(jsonPath("$.items[?(@.detail == 'https://93.184.216.34/h1')]").value(org.hamcrest.Matchers.hasSize(1)));
+                .andExpect(jsonPath("$.items[?(@.actionUrl == 'https://93.184.216.34/h1')]").value(org.hamcrest.Matchers.hasSize(1)));
     }
 
     @Test

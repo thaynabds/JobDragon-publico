@@ -8,7 +8,7 @@ import { I18nProvider } from "../i18n/I18nContext";
 import { LOCALES } from "../i18n/messages";
 import { Bell } from "./Bell";
 import { NotificationsProvider } from "./NotificationsContext";
-import { notificationLink, notificationText } from "./text";
+import { notificationLink, notificationText, externalLink } from "./text";
 import { AUTO_DISMISS_MS, Toasts } from "./Toasts";
 
 it("pop-ups comuns somem em 12 segundos por padrão", () => expect(AUTO_DISMISS_MS).toBe(12_000));
@@ -89,6 +89,25 @@ function renderProvider(children: React.ReactNode) {
     </MemoryRouter>,
   );
 }
+
+describe("item achado numa fonte de concursos", () => {
+  const found = item({
+    type: "SOURCE_TO_CHECK",
+    company: "Eventos",
+    title: "Hackathon de software",
+    actionUrl: "https://exemplo.test/h1",
+  });
+
+  it("mostra título, fonte e endereço", () => {
+    const text = notificationText(found, ((key: string) => key) as never, () => "", () => "");
+    expect(text).toBe("Hackathon de software (Eventos) — https://exemplo.test/h1");
+  });
+
+  it("não abre endereço que não seja http ou https", () => {
+    expect(externalLink({ actionUrl: "javascript:alert(1)" })).toBeNull();
+    expect(externalLink(found)).toBe("https://exemplo.test/h1");
+  });
+});
 
 describe("pop-ups e notificações do sistema", () => {
   const systemCalls: { title: string; body: string }[] = [];

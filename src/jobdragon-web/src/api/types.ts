@@ -832,6 +832,7 @@ export interface NotificationItem {
   deliveredAt: string | null;
   readAt: string | null;
   snoozedUntil: string | null;
+  actionUrl?: string | null;
 }
 
 export interface NotificationList {

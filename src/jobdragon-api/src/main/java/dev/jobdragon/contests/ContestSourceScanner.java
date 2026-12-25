@@ -88,7 +88,7 @@ public class ContestSourceScanner {
             boolean recorded = notifications.record(source.userId, new NotificationDraft(NotificationType.SOURCE_TO_CHECK.name(),
                     NotificationType.SOURCE_TO_CHECK, NotificationPriority.MEDIUM,
                     "contest-source:" + source.id + ":" + sha256(link.url()), null, null, null, source.name, link.title(),
-                    link.url(), "Possível inscrição aberta. Confira os prazos no site.", now, null, null)).isPresent();
+                    link.url(), "Possível inscrição aberta. Confira os prazos no site.", now, null, null), link.url()).isPresent();
             sent += recorded ? 1 : 0;
         }
         return "OK";
