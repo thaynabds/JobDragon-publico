@@ -6,7 +6,12 @@ repositório principal; a lista completa está em [docs/historico-issues-prs.md]
 
 ## [Não lançado]
 
+## [1.7.0] - 2026-12-25
+
 ### Adicionado
+- Fontes de concursos, hackathons e bootcamps cadastradas pela pessoa, com frequência e pausa (#457).
+- Busca automática nessas fontes, filtrada pela área do perfil, respeitando o robots.txt; cada item novo vira um aviso com título, fonte e link (#462).
+- Servidor MCP: ferramentas das fontes de concursos e exclusão de fonte e de concurso da própria conta, marcadas como destrutivas (#457, #460, #462).
 - Edição parcial de perfil (`PATCH /api/v1/profiles/{id}`) e ferramenta MCP `jobdragon_perfil_atualizar`: muda só os campos enviados, sem apagar competências, idiomas ou experiências (#451).
 - Painel completo em 13 idiomas, logado e deslogado: menu, admin, equipe, pagamentos, chat, consentimento, textos legais, quadro, tutorial e apresentação. Traduções de máquina, sujeitas a revisão de falantes nativos (#434).
 - Carreira: análise do currículo do perfil, com pontos fortes, pontos fracos e áreas sugeridas, a partir só dos dados da própria conta (#256).
@@ -14,6 +19,7 @@ repositório principal; a lista completa está em [docs/historico-issues-prs.md]
 - Servidor MCP: `jobdragon_areas_listar`, `jobdragon_concurso_criar`, `jobdragon_concurso_preencher`, `jobdragon_concurso_atualizar` e `jobdragon_concurso_verificar` (#443).
 
 ### Alterado
+- Removidos do repositório um plugin e menções que não faziam parte do produto (#456).
 - Projeto renomeado de JobDragonQuest para JobDragon (#441). Tokens pessoais novos começam com `jobdragon_`; os `jdq_` já emitidos continuam válidos até serem revogados. O cookie de lembrete passou a se chamar `jobdragon_remember`, então quem marcou "permanecer conectado" precisa entrar de novo uma vez.
 - Migração V26 (só PostgreSQL) recria o gatilho que torna a auditoria só de inclusão, agora com o nome novo. A V18_1 não foi alterada (#441).
 
@@ -803,7 +809,8 @@ Marco de versão, sem commits próprios em relação à tag anterior.
 - Núcleo da API: contas, perfis, vagas, compatibilidade, candidaturas de qualquer origem, Kanban, pendências e auditoria,
   rodando no PostgreSQL local.
 
-[Não lançado]: https://github.com/thaynabds/JobDragon-publico/compare/v1.6.1...develop
+[Não lançado]: https://github.com/thaynabds/JobDragon-publico/compare/v1.7.0...develop
+[1.7.0]: https://github.com/thaynabds/JobDragon-publico/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/thaynabds/JobDragon-publico/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/thaynabds/JobDragon-publico/compare/v1.5.3...v1.6.0
 [0.6.2]: https://github.com/thaynabds/JobDragon-publico/compare/v0.6.1...v0.6.2
