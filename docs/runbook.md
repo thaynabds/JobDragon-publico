@@ -14,3 +14,9 @@
 | MCP não conecta | `node scripts/conectar-mcp.mjs --cliente <cliente>` de novo com um token novo da tela Tokens |
 | Conferir o sistema rodando | `scripts/testar-api.py`, `scripts/testar-avisos.py`, `scripts/testar-coleta.py` |
 | Antes de commitar | `scripts/instalar-hooks.sh` uma vez; o CI repete lint, testes e análise de dependências |
+
+## Alerta de site fora do ar
+
+O workflow [no-ar.yml](../.github/workflows/no-ar.yml) roda no espelho público a cada 15 minutos (o GitHub pode atrasar) e confere o site e a API, com 3 tentativas. Quando falha, o GitHub manda e-mail a quem mantém o repositório; confira em *Settings → Notifications → Actions* se o aviso está ligado. Só vale depois que o arquivo chega à `main` do espelho. O GitHub desliga agendamentos de repositório público após 60 dias sem atividade: reative na aba *Actions*.
+
+Recebeu o alerta: `sudo systemctl status jobdragon-api nginx` no servidor e, se houver suspeita de ataque, siga [incidentes.md](incidentes.md).

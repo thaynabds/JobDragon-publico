@@ -114,6 +114,8 @@ jobs:
         run: npm audit --audit-level=high
       - name: Tipos, testes e build
         run: npm run verify
+      - name: Testes do alerta de fora do ar
+        run: node --test ../../scripts/verificar-no-ar.test.mjs
       - name: Resumo dos testes
         if: always()
         working-directory: .
