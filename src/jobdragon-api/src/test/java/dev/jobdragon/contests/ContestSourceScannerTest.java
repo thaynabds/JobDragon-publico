@@ -51,7 +51,7 @@ class ContestSourceScannerTest extends ApiTestSupport {
 
     @Test
     void filtersByKindAreaClosedAndScheme() {
-        var links = OpportunityLinks.find(URI.create(PAGE), HTML, ContestKind.HACKATHON, Set.of("TI"));
+        var links = OpportunityLinks.find(URI.create(PAGE), HTML, ContestKind.HACKATHON, Set.of("TI"), 2026);
 
         assertThat(links).extracting(OpportunityLinks.Link::url).containsExactly("https://93.184.216.34/h1");
         assertThat(links.get(0).title()).isEqualTo("Hackathon de software 2027: inscrições");
@@ -72,11 +72,38 @@ class ContestSourceScannerTest extends ApiTestSupport {
     }
 
     @Test
+    void skipsEditionsFromPastYears() {
+        String html = """
+                <a href="/velho">Hackathon de dados 2025</a>
+                <a href="/novo">Hackathon de dados 2027</a>
+                <a href="/virada">Hackathon de dados 2025/2026</a>""";
+
+        assertThat(OpportunityLinks.find(URI.create(PAGE), html, ContestKind.HACKATHON, Set.of(), 2026))
+                .extracting(OpportunityLinks.Link::url)
+                .containsExactly("https://93.184.216.34/novo", "https://93.184.216.34/virada");
+    }
+
+    @Test
+    void sameAddressFromTwoSourcesNotifiesOnce() throws Exception {
+        serves("User-agent: *\n", HTML);
+        String token = newUser();
+        source(token);
+        postJson(token, "/api/v1/contest-sources", """
+                {"name":"Outra","kind":"HACKATHON","url":"%s-2","frequencyHours":24}""".formatted(PAGE))
+                .andExpect(status().isCreated());
+
+        scanner.scanDue();
+
+        getJson(token, "/api/v1/notifications")
+                .andExpect(jsonPath("$.items[?(@.actionUrl == 'https://93.184.216.34/h1')]").value(org.hamcrest.Matchers.hasSize(1)));
+    }
+
+    @Test
     void hostilePageDoesNotHangTheScanner() {
         String html = "<a href='x' ".repeat(20_000) + "<a href='/y'>".repeat(20_000);
 
         assertTimeoutPreemptively(Duration.ofSeconds(20),
-                () -> OpportunityLinks.find(URI.create(PAGE), html, ContestKind.HACKATHON, Set.of()));
+                () -> OpportunityLinks.find(URI.create(PAGE), html, ContestKind.HACKATHON, Set.of(), 2026));
     }
 
     @Test

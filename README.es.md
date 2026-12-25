@@ -8,17 +8,17 @@
 
 > Idioma: [Português](README.md) | [English](README.en.md) | **Español**
 
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.7.1-7c3aed)](https://github.com/thaynabds/JobDragon-publico/releases/tag/v1.7.1)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.7.2-7c3aed)](https://github.com/thaynabds/JobDragon-publico/releases/tag/v1.7.2)
 [![Licencia](https://img.shields.io/badge/licencia-todos%20los%20derechos%20reservados-6b7280)](#licencia)
 [![CI](https://github.com/thaynabds/JobDragon-publico/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/thaynabds/JobDragon-publico/actions/workflows/ci.yml)
-[![Pruebas](https://img.shields.io/badge/pruebas-625%20aprobadas-16a34a)](#calidad-y-seguridad)
+[![Pruebas](https://img.shields.io/badge/pruebas-627%20aprobadas-16a34a)](#calidad-y-seguridad)
 [![Java](https://img.shields.io/badge/Java-21-ea580c)](src/jobdragon-api)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-16a34a)](src/jobdragon-api)
 [![React](https://img.shields.io/badge/React-19-0891b2)](src/jobdragon-web)
 
 **Plataforma de búsqueda de empleo en línea en [jobdragon.works](https://jobdragon.works): encuentra vacantes, muestra la compatibilidad y se postula por ti, en Brasil y en el exterior.**
 
-**Autora:** [Thayná Batista da Silva](https://github.com/thaynabds) · **Repositorio:** [público](https://github.com/thaynabds/JobDragon-publico) · **Versión:** 1.7.1
+**Autora:** [Thayná Batista da Silva](https://github.com/thaynabds) · **Repositorio:** [público](https://github.com/thaynabds/JobDragon-publico) · **Versión:** 1.7.2
 
 ## Usar ahora
 
@@ -149,7 +149,7 @@ Las issues y los PRs están en el repositorio principal, que es privado; el espe
 
 ## Calidad y seguridad
 
-- **625 pruebas automatizadas**: 374 en la API (unitarias y de integración con la aplicación completa), 180 en el panel, 56 en el servidor MCP y 15 en la extensión del navegador. Además, una prueba de punta a punta en el navegador (Playwright) en el CI y verificaciones contra el sistema funcionando de verdad: 26 de la prueba de humo, 24 de los avisos, 15 de una IA usando Job Dragon por MCP, 29 de la instalación y la recolección real.
+- **627 pruebas automatizadas**: 376 en la API (unitarias y de integración con la aplicación completa), 180 en el panel, 56 en el servidor MCP y 15 en la extensión del navegador. Además, una prueba de punta a punta en el navegador (Playwright) en el CI y verificaciones contra el sistema funcionando de verdad: 26 de la prueba de humo, 24 de los avisos, 15 de una IA usando Job Dragon por MCP, 29 de la instalación y la recolección real.
 - **Cobertura:** el build falla por debajo del 80% de líneas en los módulos críticos. Hoy la cobertura general de la API es del 91,9% (líneas). El p95 de las lecturas principales es como máximo de 103 ms (meta: 300 ms).
 - **CI en cada push y PR:** pruebas de las cinco partes, lint del panel, revisión de los mensajes de commit y análisis de dependencias. El total de pruebas de cada ejecución aparece en el resumen del CI, y los informes de pruebas y cobertura quedan como artefacto por 30 días.
 - **Seguridad** ([detalles](docs/seguranca.md)):

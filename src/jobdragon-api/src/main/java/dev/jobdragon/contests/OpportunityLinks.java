@@ -29,6 +29,7 @@ final class OpportunityLinks {
     private static final Pattern ANCHOR_START = Pattern.compile("(?i)<a\\s");
     private static final Pattern ANCHOR_END = Pattern.compile("(?i)</a\\s{0,20}>");
     private static final Pattern HREF = Pattern.compile("(?i)(?:^|\\s)href\\s{0,20}=\\s{0,20}[\"']([^\"'<>]{1,500})[\"']");
+    private static final Pattern YEAR = Pattern.compile("\\b20\\d{2}\\b");
     private static final Pattern TAG = Pattern.compile("<[^>]{0,500}>");
     private static final Pattern CLOSED = Pattern.compile("encerrad|resultado|gabarito|homologa|cancelad|closed|ended");
     private static final Map<ContestKind, Pattern> KINDS = Map.of(
@@ -56,14 +57,14 @@ final class OpportunityLinks {
         return top;
     }
 
-    static List<Link> find(URI base, String html, ContestKind kind, Set<String> areas) {
+    static List<Link> find(URI base, String html, ContestKind kind, Set<String> areas, int currentYear) {
         Map<String, Link> links = new LinkedHashMap<>();
         for (Anchor anchor : anchors(html)) {
             String title = TAG.matcher(anchor.body()).replaceAll(" ").replace("&nbsp;", " ").replace("&amp;", "&")
                     .replaceAll("\\s+", " ").strip();
             String text = TextNormalizer.normalize(title);
             if (title.length() < 12 || !KINDS.get(kind).matcher(text).find() || CLOSED.matcher(text).find()
-                    || !inArea(text, areas)) {
+                    || !inArea(text, areas) || onlyPastYears(text, currentYear)) {
                 continue;
             }
             String url = absolute(base, anchor.href());
@@ -72,6 +73,19 @@ final class OpportunityLinks {
             }
         }
         return new ArrayList<>(links.values());
+    }
+
+    /** Título que só cita anos passados é de edição antiga. */
+    private static boolean onlyPastYears(String text, int currentYear) {
+        Matcher years = YEAR.matcher(text);
+        boolean past = false;
+        while (years.find()) {
+            if (Integer.parseInt(years.group()) >= currentYear) {
+                return false;
+            }
+            past = true;
+        }
+        return past;
     }
 
     private record Anchor(String href, String body) {

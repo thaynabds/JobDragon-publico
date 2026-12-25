@@ -18,7 +18,8 @@ arquivo="$destino/jobdragon-$(date -u +%Y%m%dT%H%M%SZ).dump.age"
 sudo -u postgres pg_dump -Fc --no-owner jobdragon | age -R "$chave_publica" -o "$arquivo"
 [[ -s "$arquivo" ]] || { echo "backup vazio" >&2; exit 1; }
 
-rclone copy --no-traverse "$arquivo" "$remoto/"
+# --s3-no-check-bucket: a chave só com acesso ao bucket não pode criar buckets, e sem isto o R2 recusa o envio com 403.
+rclone copy --no-traverse --s3-no-check-bucket "$arquivo" "$remoto/"
 find "$destino" -name 'jobdragon-*.dump.age' -mtime +7 -delete
 rclone delete --min-age 30d "$remoto/" || true
 
