@@ -6,6 +6,12 @@ repositório principal; a lista completa está em [docs/historico-issues-prs.md]
 
 ## [Não lançado]
 
+## [1.7.1] - 2026-12-25
+
+### Adicionado
+- Roteiro de incidente com dados pessoais, conforme a LGPD (#287).
+- Alerta de site ou API fora do ar, por workflow agendado no espelho público (#287).
+
 ## [1.7.0] - 2026-12-25
 
 ### Adicionado
@@ -809,7 +815,8 @@ Marco de versão, sem commits próprios em relação à tag anterior.
 - Núcleo da API: contas, perfis, vagas, compatibilidade, candidaturas de qualquer origem, Kanban, pendências e auditoria,
   rodando no PostgreSQL local.
 
-[Não lançado]: https://github.com/thaynabds/JobDragon-publico/compare/v1.7.0...develop
+[Não lançado]: https://github.com/thaynabds/JobDragon-publico/compare/v1.7.1...develop
+[1.7.1]: https://github.com/thaynabds/JobDragon-publico/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/thaynabds/JobDragon-publico/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/thaynabds/JobDragon-publico/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/thaynabds/JobDragon-publico/compare/v1.5.3...v1.6.0
