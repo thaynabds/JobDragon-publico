@@ -16,6 +16,7 @@
 | [integracoes.md](integracoes.md) | Integrações possíveis e o que os termos de uso permitem |
 | [seguranca.md](seguranca.md) | Modelo de ameaças e defesas |
 | [runbook.md](runbook.md) | Operação e problemas comuns |
+| [incidentes.md](incidentes.md) | O que fazer num incidente com dados pessoais (LGPD art. 48) |
 | [acessibilidade.md](acessibilidade.md) | Checklist de acessibilidade (WCAG 2.2 AA) |
 | [roadmap.md](roadmap.md) | Situação de cada critério e próximas entregas |
 | [governanca.md](governanca.md) | Repositório principal × espelho público, Git Flow e como auditar o processo |
