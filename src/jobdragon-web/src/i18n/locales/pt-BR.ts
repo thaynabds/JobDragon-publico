@@ -1055,7 +1055,7 @@ export const ptBR = {
   "contestSources.lastChecked": "Última verificação",
   "contestSources.never": "ainda não verificada",
   "contestSources.empty": "Nenhuma fonte cadastrada ainda.",
-  "contestSources.notActive": "A busca automática nessas fontes ainda não está ligada. Elas ficam guardadas, com a frequência escolhida, até a busca estar ativa.",
+  "contestSources.howItSearches": "O Job Dragon lê essas páginas na frequência escolhida e avisa sobre o que parecer inscrição aberta na área dos seus perfis. Sites que bloqueiam leitura automática ficam de fora. Confira os prazos no site.",
   "contests.title": "Concursos",
   "contests.warning": "O aviso é uma possível menção. Sempre confira no documento oficial: nomes iguais existem e nem todo documento pode ser lido.",
   "contests.name": "Nome do concurso",

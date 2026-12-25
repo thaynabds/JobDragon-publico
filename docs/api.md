@@ -157,7 +157,7 @@ Tipos (`kind`): `CONCURSO`, `HACKATHON`, `BOOTCAMP`, `TRAINEE` e `PROGRAMA`. Ár
 | `GET /contest-sources` | Fontes de concursos e hackathons que a pessoa cadastrou (exige login) |
 | `POST /contest-sources` | `{name, kind?, url, frequencyHours, enabled?}`. Só http ou https, e só endereços públicos. Frequência de 6 a 168 horas. Até 30 fontes por conta; a mesma página não se repete |
 | `PATCH /contest-sources/{id}` | Altera só os campos enviados: `name`, `frequencyHours` ou `enabled` (pausar = `false`). Não apaga nada |
-| `DELETE /contest-sources/{id}` | Exclui a fonte da conta. Não apaga concursos nem vagas já encontrados. Só pelo painel: o servidor MCP não tem exclusão |
+| `DELETE /contest-sources/{id}` | Exclui a fonte da conta. Não apaga concursos nem vagas já encontrados. Pelo painel ou pelo MCP (`jobdragon_fonte_excluir`), sempre com confirmação da pessoa |
 
 O perfil também guarda `areas` (até 30), usadas na pré-indicação e no filtro.
 

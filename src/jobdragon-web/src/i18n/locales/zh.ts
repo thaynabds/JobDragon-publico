@@ -1034,7 +1034,7 @@ export const zh: Partial<Record<MessageKey, string>> = {
   "contestSources.lastChecked": "上次检查",
   "contestSources.never": "尚未检查",
   "contestSources.empty": "还没有添加来源。",
-  "contestSources.notActive": "这些来源的自动搜索尚未开启。在搜索开启前，它们会按所选频率保存。",
+  "contestSources.howItSearches": "Job Dragon 按您选择的频率读取这些页面，并提醒您与个人资料领域相关、看似正在报名的机会。禁止自动读取的网站会被跳过。请在网站上核对截止日期。",
   "contests.title": "公务员考试",
   "contests.warning": "提醒只是可能的提及。请始终以官方文件为准：同名的人很多，也并非所有文件都能被读取。",
   "contests.name": "考试名称",

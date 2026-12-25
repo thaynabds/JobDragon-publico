@@ -1056,7 +1056,7 @@ export const en: Messages = {
   "contestSources.lastChecked": "Last check",
   "contestSources.never": "not checked yet",
   "contestSources.empty": "No sources added yet.",
-  "contestSources.notActive": "Automatic search on these sources is not on yet. They are kept with the chosen frequency until search is active.",
+  "contestSources.howItSearches": "Job Dragon reads these pages at the frequency you choose and notifies you about what looks like an open application in your profiles' areas. Sites that block automated reading are skipped. Check deadlines on the site.",
   "contests.title": "Public exams",
   "contests.warning": "An alert is a possible mention. Always check the official document: names repeat and not every document can be read.",
   "contests.name": "Exam name",

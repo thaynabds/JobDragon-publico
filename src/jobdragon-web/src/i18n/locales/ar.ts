@@ -1034,7 +1034,7 @@ export const ar: Partial<Record<MessageKey, string>> = {
   "contestSources.lastChecked": "آخر فحص",
   "contestSources.never": "لم يُفحص بعد",
   "contestSources.empty": "لم تُضف أي مصادر بعد.",
-  "contestSources.notActive": "البحث التلقائي في هذه المصادر غير مفعّل بعد. تُحفظ مع التكرار المختار حتى يتم تفعيل البحث.",
+  "contestSources.howItSearches": "يقرأ Job Dragon هذه الصفحات بالتكرار الذي تختاره وينبهك إلى ما يبدو تسجيلاً مفتوحاً في مجالات ملفاتك الشخصية. تُستبعد المواقع التي تمنع القراءة الآلية. تحقق من المواعيد النهائية في الموقع.",
   "contests.title": "المسابقات",
   "contests.warning": "التنبيه مجرد إشارة محتملة. تحقّق دائماً من الوثيقة الرسمية: توجد أسماء متطابقة، وليست كل وثيقة قابلة للقراءة.",
   "contests.name": "اسم المسابقة",

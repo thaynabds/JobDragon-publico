@@ -40,7 +40,7 @@ export function ContestSourcesPanel({ kinds }: { kinds: ContestKind[] }) {
   const visible = (sources.data ?? []).filter((s) => kinds.includes(s.kind));
   return (
     <Card title={t("contestSources.title")}>
-      <Notice tone="info">{t("contestSources.notActive")}</Notice>
+      <Notice tone="info">{t("contestSources.howItSearches")}</Notice>
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
       <form onSubmit={add} className="form-grid">
         <Field label={t("contestSources.name")}>

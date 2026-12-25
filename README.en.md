@@ -11,7 +11,7 @@
 [![Version](https://img.shields.io/badge/version-1.6.1-7c3aed)](https://github.com/thaynabds/JobDragon-publico/releases/tag/v1.6.1)
 [![License](https://img.shields.io/badge/license-all%20rights%20reserved-6b7280)](#license)
 [![CI](https://github.com/thaynabds/JobDragon-publico/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/thaynabds/JobDragon-publico/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/tests-619%20passing-16a34a)](#quality-and-security)
+[![Tests](https://img.shields.io/badge/tests-623%20passing-16a34a)](#quality-and-security)
 [![Java](https://img.shields.io/badge/Java-21-ea580c)](src/jobdragon-api)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-16a34a)](src/jobdragon-api)
 [![React](https://img.shields.io/badge/React-19-0891b2)](src/jobdragon-web)
@@ -43,7 +43,7 @@ Job Dragon brings it all into one explainable hub:
 | Area | What it does |
 |---|---|
 | Resume and career | Live preview, per-item visibility, Word download, career assistants run by the AI connected through MCP (free) and a screening answers base |
-| Public exams and programs | Exams, hackathons, bootcamps, trainee and other programs with stages and deadlines, watched official pages, PDF reading, possible mentions by name, a tree of areas and professions (IT, administration, education, health, veterinary and related) with selection at any level, filters by type and area, profile values for the registration page (CPF, password, registration code, bank details, payment, terms acceptance and CAPTCHA are always left for the person to fill), and a warning when a document could not be read |
+| Public exams and programs | Exams, hackathons, bootcamps, trainee and other programs with stages and deadlines, automatic search for open applications in the sources you register, filtered by profile area, watched official pages, PDF reading, possible mentions by name, a tree of areas and professions (IT, administration, education, health, veterinary and related) with selection at any level, filters by type and area, profile values for the registration page (CPF, password, registration code, bank details, payment, terms acceptance and CAPTCHA are always left for the person to fill), and a warning when a document could not be read |
 | Languages | Search in Portuguese, English and Spanish; full dashboard in 13 languages: Portuguese, English, Spanish, French, Italian, Chinese, Japanese, Russian, Arabic, Bengali, Hindi, Indonesian and Urdu |
 | Documents | Versioned résumés, cover letters, certificates and application attachments (up to 5 MB, type checked by content, only your account sees them). Update your résumé by sending a PDF certificate, a Word file, a link or a photo: the text is read on your computer (PDF with Apache PDFBox, photo with Tesseract if installed or through your AI) and becomes a proposed item you check before it goes into the profile |
 | Résumé and career | Résumé from the profile, general or tailored to the job (only reorders and highlights, never makes things up), ready to print as PDF from the browser; cover letter per job; interview prep; most requested skills and salary range from the collected jobs. All local and free |
@@ -58,7 +58,7 @@ Job Dragon brings it all into one explainable hub:
 | Notifications | **Dashboard pop-ups** (high priority stays until closed), **system notifications** and **sound**, a bell with counter and history, and a settings screen. The API creates notifications for stage changes made by email, agent or system, required actions, technical tests, interview and deadline reminders with configurable lead time, suggestions, failing or due sources, stale applications and new jobs per source (with a minimum score). Settings per stage, type and source (on, pop-up, system, sound), quiet hours in the account time zone, snooze and mark as read, never repeating a notification |
 | Access tokens | Personal tokens for integrations (MCP server): shown only once, stored only as a hash, valid for 1 to 365 days, at most 10 active, revocable at any time. A token cannot create or revoke other tokens |
 | Accessibility | Accessibility center (draggable ♿ button or Alt+A) with the project's own themes (light, dark, high contrast, Kuro, PinkVoid, RedVoid, YellowVoid), the color filters (invert, smart invert, protanopia, deuteranopia, tritanopia and monochrome, using the Android Daltonizer matrices) and the a11y-widget features: text size from 80% to 140%, a dyslexia-friendly font served by the dashboard itself, line height, spacing, highlighted links and headings, paused animations and videos, big cursor, keyboard focus, reading guide, read aloud, hidden images, contrast and saturation. Skip link and support for the system "reduce motion" setting Preferences are saved to the account and come back after logging in on another browser. |
-| MCP server | MCP server (stdio) so an AI (Claude, Cursor and others) can use Job Dragon: summary, to-dos, notifications, profiles, jobs, match, applications and watched sources, in 51 tools, including exams and programs with areas and registration values, including batch review of the automatic application queue (`jobdragon_fila_lote`, read-only). No data deletion; stage changes come in as an agent and, with low confidence, become suggestions for you to confirm. It only talks to the local API (or explicitly allowed HTTPS), with a personal token that never shows up in responses |
+| MCP server | MCP server (stdio) so an AI (Claude, Cursor and others) can use Job Dragon: summary, to-dos, notifications, profiles, jobs, match, applications and watched sources, in 59 tools, including exams and programs with areas and registration values, including batch review of the automatic application queue (`jobdragon_fila_lote`, read-only). It deletes only your own sources and exams, after confirmation; stage changes come in as an agent and, with low confidence, become suggestions for you to confirm. It only talks to the local API (or explicitly allowed HTTPS), with a personal token that never shows up in responses |
 | Web dashboard | Overview, to-do center with direct actions, filtered Kanban, detail with history, profiles, sources and jobs, in Portuguese, English and Spanish, with the browser language detected on first visit. New languages are created automatically by `scripts/novo-idioma.mjs` |
 | Operations | One command starts database, API and dashboard, on 127.0.0.1 only. Smoke and real collection tests. CI on GitHub Actions |
 
@@ -149,7 +149,7 @@ Issues and PRs live in the main repository, which is private; the public mirror 
 
 ## Quality and security
 
-- **619 automated tests**: 370 in the API (unit and full-application integration tests), 178 in the dashboard, 56 in the MCP server and 15 in the browser extension. Plus an end-to-end browser test (Playwright) in CI and checks against the real running system: 26 smoke-test checks, 24 for notifications, 15 for an AI using Job Dragon through MCP, 29 for installation, and the real collection test.
+- **623 automated tests**: 374 in the API (unit and full-application integration tests), 178 in the dashboard, 56 in the MCP server and 15 in the browser extension. Plus an end-to-end browser test (Playwright) in CI and checks against the real running system: 26 smoke-test checks, 24 for notifications, 15 for an AI using Job Dragon through MCP, 29 for installation, and the real collection test.
 - **Coverage:** the build fails below 80% line coverage in critical modules. Overall API coverage is 91.9% (lines) today. The p95 of the main reads is at most 103 ms (target: 300 ms).
 - **CI on every push and PR:** tests for all five parts, dashboard lint, commit message checks and dependency scanning. Each run shows the test totals in its summary, and the test and coverage reports are kept as artifacts for 30 days.
 - **Security** ([details](docs/seguranca.md)):
@@ -161,7 +161,7 @@ Issues and PRs live in the main repository, which is private; the public mirror 
   - services on 127.0.0.1 only;
   - secrets kept out of Git;
   - personal access tokens stored only as a hash, unable to create other tokens and revocable at once;
-  - MCP server without deletion tools, with validated arguments and responses marked as untrusted data;
+  - MCP server that only deletes your own sources and exams, marked as destructive, with validated arguments and responses marked as untrusted data;
   - automatic leak audit (secrets, personal data, metadata and logs);
   - 0 known vulnerabilities in the API (including transitive), dashboard and MCP dependencies (`npm audit` and OSV-Scanner in CI).
 

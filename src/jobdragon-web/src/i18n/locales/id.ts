@@ -1034,7 +1034,7 @@ export const id: Partial<Record<MessageKey, string>> = {
   "contestSources.lastChecked": "Pemeriksaan terakhir",
   "contestSources.never": "belum diperiksa",
   "contestSources.empty": "Belum ada sumber yang ditambahkan.",
-  "contestSources.notActive": "Pencarian otomatis di sumber ini belum aktif. Sumber tetap disimpan dengan frekuensi yang dipilih sampai pencarian aktif.",
+  "contestSources.howItSearches": "Job Dragon membaca halaman ini sesuai frekuensi pilihan Anda dan memberi tahu hal yang tampak sebagai pendaftaran terbuka di bidang profil Anda. Situs yang memblokir pembacaan otomatis dilewati. Periksa tenggat di situs.",
   "contests.title": "Seleksi CPNS dan tes",
   "contests.warning": "Peringatan hanyalah kemungkinan penyebutan. Selalu periksa di dokumen resmi: ada nama yang sama, dan tidak semua dokumen dapat dibaca.",
   "contests.name": "Nama seleksi",

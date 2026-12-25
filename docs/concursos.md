@@ -102,9 +102,11 @@ inclusive endereços específicos dados pela pessoa.
 
 ## 5b. Fontes que a pessoa cadastra
 
-A pessoa cadastra as páginas que quer acompanhar (concursos, hackathons, bootcamps, trainees e programas), escolhe a frequência de verificação em horas (de 6 a 168) e pode pausar ou excluir cada uma. Pelo painel isso fica em "Fontes que você acompanha", nas páginas de concursos e de hackathons. Pelo MCP há `jobdragon_fontes_concursos_listar`, `jobdragon_fontes_concursos_cadastrar` e `jobdragon_fontes_concursos_atualizar`; pausar é `ativa: false`. Não há exclusão pelo MCP, por regra de segurança.
+A pessoa cadastra as páginas que quer acompanhar (concursos, hackathons, bootcamps, trainees e programas), escolhe a frequência de verificação em horas (de 6 a 168) e pode pausar ou excluir cada uma. Pelo painel isso fica em "Fontes que você acompanha", nas páginas de concursos e de hackathons. Pelo MCP há ferramentas para listar, cadastrar, atualizar e excluir essas fontes (nomes `jobdragon_fonte_*`); pausar é `ativa: false`. A exclusão (de fonte ou de concurso, com `jobdragon_concurso_excluir`) pede a confirmação da pessoa antes de cada uma, e só apaga itens da própria conta.
 
-Situação atual: a frequência e a pausa já são guardadas, mas **a busca automática nessas fontes ainda não está ligada**. O painel mostra esse aviso. A busca de concursos, hackathons e bootcamps abertos que combinem com o perfil ainda não existe.
+Busca: de hora em hora o agendador lê as fontes ativas cuja frequência venceu (`ContestSourceScanner`), com o buscador protegido e respeitando o robots.txt. Dos links da página, fica o que parece inscrição aberta do tipo da fonte, sem "encerrado" ou "resultado" no título; o que é claramente de outra área que não a dos perfis é descartado. Cada item novo vira um aviso (até 10 por rodada), sem repetir. A situação da fonte fica `OK`, `BLOCKED` (robots.txt) ou `FAILED`.
+
+Limites: é leitura de título de link em HTML, sem JavaScript e sem RSS, e o aviso não garante que a inscrição está aberta. Ao cadastrar uma página, a pessoa deve escolher só as que permitem leitura automática nos termos de uso.
 
 ## 6. Limites e segurança
 

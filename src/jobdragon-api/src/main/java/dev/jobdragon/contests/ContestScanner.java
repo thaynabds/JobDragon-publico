@@ -99,7 +99,7 @@ public class ContestScanner {
     private void scanWatch(Contest contest, ContestWatch watch, int[] count) {
         URI uri = URI.create(watch.url);
         watch.lastCheckedAt = clock.instant();
-        if (!allowedByRobots(uri)) {
+        if (!RobotsRules.allowedBy(fetcher, uri)) {
             watch.status = "BLOCKED";
             watches.save(watch);
             unread(contest, watch.url, "A página não permite leitura automática. Acompanhe por conta própria.", count);
@@ -225,15 +225,6 @@ public class ContestScanner {
         Instant now = clock.instant();
         notifications.record(contest.userId, new NotificationDraft(type.name(), type, priority,
                 "contest:" + contest.id + ":" + key, null, null, null, contest.organ, contest.name, detail, message, now, null, null));
-    }
-
-    private boolean allowedByRobots(URI uri) {
-        try {
-            byte[] data = fetcher.fetchBytes(uri.resolve("/robots.txt"), 256 * 1024);
-            return RobotsRules.allows(new String(data, StandardCharsets.UTF_8), uri.getRawPath());
-        } catch (DomainException | NullPointerException ex) {
-            return true; // Sem robots.txt legível, não há regra a respeitar.
-        }
     }
 
     static List<URI> pdfLinks(URI base, String html) {

@@ -1056,7 +1056,7 @@ export const es: Messages = {
   "contestSources.lastChecked": "Última verificación",
   "contestSources.never": "aún no verificada",
   "contestSources.empty": "Aún no hay fuentes agregadas.",
-  "contestSources.notActive": "La búsqueda automática en estas fuentes aún no está activada. Se guardan con la frecuencia elegida hasta que la búsqueda esté activa.",
+  "contestSources.howItSearches": "Job Dragon lee estas páginas con la frecuencia elegida y avisa de lo que parezca una inscripción abierta en el área de sus perfiles. Los sitios que bloquean la lectura automática quedan fuera. Revise los plazos en el sitio.",
   "contests.title": "Oposiciones",
   "contests.warning": "El aviso es una posible mención. Confirma siempre en el documento oficial: hay nombres iguales y no todo documento se puede leer.",
   "contests.name": "Nombre",

@@ -414,7 +414,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   "contestSources.lastChecked": "Dernière vérification",
   "contestSources.never": "pas encore vérifiée",
   "contestSources.empty": "Aucune source ajoutée pour le moment.",
-  "contestSources.notActive": "La recherche automatique sur ces sources n'est pas encore activée. Elles sont conservées avec la fréquence choisie jusqu'à son activation.",
+  "contestSources.howItSearches": "Job Dragon lit ces pages à la fréquence choisie et signale ce qui ressemble à une inscription ouverte dans les domaines de vos profils. Les sites qui bloquent la lecture automatique sont ignorés. Vérifiez les échéances sur le site.",
   "contests.title": "Concours",
   "contests.unread": "Un document n'a pas pu être lu. Vérifiez manuellement.",
   "contests.validUntil": "Valable jusqu'au",

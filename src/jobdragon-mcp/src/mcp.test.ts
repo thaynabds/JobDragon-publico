@@ -135,11 +135,19 @@ describe("cliente da API", () => {
 describe("ferramentas", () => {
   const byName = Object.fromEntries(TOOLS.map((tool) => [tool.name, tool]));
 
-  it("não há ferramenta que apague dados ou mexa em tokens", () => {
+  it("só as exclusões listadas apagam dados, e cada uma pede confirmação; nenhuma mexe em tokens ou senha", () => {
+    const exclusoes = ["jobdragon_fonte_excluir", "jobdragon_concurso_excluir"];
     expect(TOOLS.length).toBeGreaterThanOrEqual(17);
     for (const tool of TOOLS) {
       expect(tool.name).toMatch(/^jobdragon_[a-z_]+$/);
+      if (exclusoes.includes(tool.name)) {
+        expect(needsConfirmation(tool), tool.name).toBe(true);
+        continue;
+      }
       expect(tool.name).not.toMatch(/apagar|excluir|delete|remover|token|senha/);
+    }
+    for (const nome of exclusoes) {
+      expect(TOOLS.some((tool) => tool.name === nome), nome).toBe(true);
     }
   });
 
@@ -403,6 +411,10 @@ describe("servidor MCP de ponta a ponta (em memória)", () => {
 
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name)).toContain("jobdragon_resumo");
+    expect(tools.filter((t) => t.annotations?.destructiveHint).map((t) => t.name).sort()).toEqual([
+      "jobdragon_concurso_excluir",
+      "jobdragon_fonte_excluir",
+    ]);
     expect(tools.find((t) => t.name === "jobdragon_resumo")!.annotations?.readOnlyHint).toBe(true);
 
     const result = await client.callTool({
@@ -598,7 +610,10 @@ describe("atualização e verificação de concursos", () => {
     expect(request).toHaveBeenLastCalledWith("PATCH", `/api/v1/contest-sources/${fonteId}`, {
       name: undefined, frequencyHours: undefined, enabled: false,
     });
-    expect(TOOLS.some((tool) => tool.name === "jobdragon_fontes_concursos_excluir")).toBe(false);
+    await ferramenta("jobdragon_fonte_excluir").run(client, { fonteId } as never);
+    expect(request).toHaveBeenLastCalledWith("DELETE", `/api/v1/contest-sources/${fonteId}`);
+    await ferramenta("jobdragon_concurso_excluir").run(client, { concursoId: fonteId } as never);
+    expect(request).toHaveBeenLastCalledWith("DELETE", `/api/v1/contests/${fonteId}`);
     for (const nome of ["jobdragon_fontes_concursos_cadastrar", "jobdragon_fontes_concursos_atualizar"]) {
       expect(needsConfirmation(ferramenta(nome))).toBe(true);
     }

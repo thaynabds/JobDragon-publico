@@ -81,6 +81,12 @@ public class ProfileService {
         return ProfileResponse.of(load(userId, profileId));
     }
 
+    /** Áreas e profissões escolhidas em todos os perfis da pessoa. */
+    @Transactional(readOnly = true)
+    public List<String> areas(UUID userId) {
+        return repository.findByUserIdOrderByNameAsc(userId).stream().flatMap(p -> p.getAreas().stream()).distinct().toList();
+    }
+
     @Transactional(readOnly = true)
     public List<ProfileSnapshot> snapshots(UUID userId) {
         return repository.findByUserIdOrderByNameAsc(userId).stream().map(ProfileSnapshot::of).toList();
