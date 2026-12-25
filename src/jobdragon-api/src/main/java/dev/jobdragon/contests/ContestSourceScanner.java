@@ -6,6 +6,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.HexFormat;
 import java.util.List;
@@ -78,7 +79,8 @@ public class ContestSourceScanner {
             return "FAILED";
         }
         Set<String> areas = OpportunityLinks.topAreas(profiles.areas(source.userId));
-        List<OpportunityLinks.Link> found = OpportunityLinks.find(uri, html, source.kind, areas);
+        List<OpportunityLinks.Link> found = OpportunityLinks.find(uri, html, source.kind, areas,
+                clock.instant().atZone(ZoneOffset.UTC).getYear());
         int sent = 0;
         for (OpportunityLinks.Link link : found) {
             if (sent >= MAX_NOTICES_PER_RUN) {
@@ -87,7 +89,7 @@ public class ContestSourceScanner {
             Instant now = clock.instant();
             boolean recorded = notifications.record(source.userId, new NotificationDraft(NotificationType.SOURCE_TO_CHECK.name(),
                     NotificationType.SOURCE_TO_CHECK, NotificationPriority.MEDIUM,
-                    "contest-source:" + source.id + ":" + sha256(link.url()), null, null, null, source.name, link.title(),
+                    "contest-source:" + sha256(link.url()), null, null, null, source.name, link.title(),
                     link.url(), "Possível inscrição aberta. Confira os prazos no site.", now, null, null), link.url()).isPresent();
             sent += recorded ? 1 : 0;
         }

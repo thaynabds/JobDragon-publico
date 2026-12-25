@@ -6,6 +6,12 @@ repositório principal; a lista completa está em [docs/historico-issues-prs.md]
 
 ## [Não lançado]
 
+## [1.7.2] - 2026-12-25
+
+### Corrigido
+- Backup: o envio ao R2 com chave restrita ao bucket não tenta mais criar o bucket (#471).
+- Busca nas fontes: edições de anos passados são ignoradas e o mesmo endereço não gera aviso repetido (#471).
+
 ## [1.7.1] - 2026-12-25
 
 ### Adicionado
@@ -815,7 +821,8 @@ Marco de versão, sem commits próprios em relação à tag anterior.
 - Núcleo da API: contas, perfis, vagas, compatibilidade, candidaturas de qualquer origem, Kanban, pendências e auditoria,
   rodando no PostgreSQL local.
 
-[Não lançado]: https://github.com/thaynabds/JobDragon-publico/compare/v1.7.1...develop
+[Não lançado]: https://github.com/thaynabds/JobDragon-publico/compare/v1.7.2...develop
+[1.7.2]: https://github.com/thaynabds/JobDragon-publico/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/thaynabds/JobDragon-publico/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/thaynabds/JobDragon-publico/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/thaynabds/JobDragon-publico/compare/v1.6.0...v1.6.1
