@@ -72,16 +72,25 @@ export function ContestSourcesPanel({ kinds }: { kinds: ContestKind[] }) {
               <strong>{s.name}</strong> <Badge tone="info">{t(`contests.kind.${s.kind}` as MessageKey)}</Badge>{" "}
               <a href={s.url} target="_blank" rel="noopener noreferrer">{s.url}</a>
               <div className="form-row">
-                <select aria-label={`${t("contestSources.frequency")}: ${s.name}`} value={s.frequencyHours} onChange={(e) => void run(() => api.updateContestSource(s.id, { frequencyHours: Number(e.target.value) }))}>
-                  {options.map((h) => <option key={h} value={h}>{h} h</option>)}
-                </select>
-                <label>
-                  <input type="checkbox" checked={s.enabled} onChange={(e) => void run(() => api.updateContestSource(s.id, { enabled: e.target.checked }))} />{" "}
-                  {t("contestSources.enabled")}
-                </label>
-                <span className="small muted">
-                  {t("contestSources.lastChecked")}: {s.lastCheckedAt ? new Date(s.lastCheckedAt).toLocaleString() : t("contestSources.never")}
-                </span>
+                {s.manualOnly ? (
+                  <>
+                    <span className="small muted">{t("contestSources.manualOnly")}</span>
+                    <a className="btn btn-primary" href={s.url} target="_blank" rel="noopener noreferrer">{t("contestSources.openAndLook")}</a>
+                  </>
+                ) : (
+                  <>
+                    <select aria-label={`${t("contestSources.frequency")}: ${s.name}`} value={s.frequencyHours} onChange={(e) => void run(() => api.updateContestSource(s.id, { frequencyHours: Number(e.target.value) }))}>
+                      {options.map((h) => <option key={h} value={h}>{h} h</option>)}
+                    </select>
+                    <label>
+                      <input type="checkbox" checked={s.enabled} onChange={(e) => void run(() => api.updateContestSource(s.id, { enabled: e.target.checked }))} />{" "}
+                      {t("contestSources.enabled")}
+                    </label>
+                    <span className="small muted">
+                      {t("contestSources.lastChecked")}: {s.lastCheckedAt ? new Date(s.lastCheckedAt).toLocaleString() : t("contestSources.never")}
+                    </span>
+                  </>
+                )}
                 <Button variant="ghost" onClick={() => { if (window.confirm(t("common.confirmDelete"))) void run(() => api.deleteContestSource(s.id)); }}>{t("common.delete")}</Button>
               </div>
             </li>

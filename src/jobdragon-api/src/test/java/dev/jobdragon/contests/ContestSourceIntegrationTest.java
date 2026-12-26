@@ -72,6 +72,41 @@ class ContestSourceIntegrationTest extends ApiTestSupport {
     }
 
     @Test
+    void addingFromTheOtherScreenBringsTheHiddenSourceThere() throws Exception {
+        String token = newUser();
+        String id = read(postJson(token, "/api/v1/contest-sources", """
+                {"name":"Página","kind":"CONCURSO","url":"%s","frequencyHours":24,"enabled":false}""".formatted(PAGE))
+                .andExpect(status().isCreated()), "$.id");
+
+        postJson(token, "/api/v1/contest-sources", """
+                {"name":"Sem tipo","url":"%s","frequencyHours":24}""".formatted(PAGE))
+                .andExpect(status().isConflict());
+        postJson(token, "/api/v1/contest-sources", """
+                {"name":"Avanade","kind":"HACKATHON","url":"%s","frequencyHours":12}""".formatted(PAGE))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(id))
+                .andExpect(jsonPath("$.kind").value("HACKATHON"))
+                .andExpect(jsonPath("$.name").value("Avanade"))
+                .andExpect(jsonPath("$.enabled").value(true));
+        postJson(token, "/api/v1/contest-sources", """
+                {"name":"Outra","kind":"TRAINEE","url":"%s","frequencyHours":12}""".formatted(PAGE))
+                .andExpect(status().isConflict());
+        getJson(token, "/api/v1/contest-sources").andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    void marksSitesThatForbidAutomatedReadingAsManual() throws Exception {
+        String token = newUser();
+        postJson(token, "/api/v1/contest-sources", """
+                {"name":"Perfil","url":"https://www.linkedin.com/showcase/x","frequencyHours":24}""")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.manualOnly").value(true));
+        postJson(token, "/api/v1/contest-sources", """
+                {"name":"Livre","url":"%s","frequencyHours":24}""".formatted(PAGE))
+                .andExpect(jsonPath("$.manualOnly").value(false));
+    }
+
+    @Test
     void patchChangesOnlyTheSentFields() throws Exception {
         String token = newUser();
         String id = criar(token, PAGE, 24);

@@ -99,7 +99,7 @@ public class ContestScanner {
     private void scanWatch(Contest contest, ContestWatch watch, int[] count) {
         URI uri = URI.create(watch.url);
         watch.lastCheckedAt = clock.instant();
-        if (!RobotsRules.allowedBy(fetcher, uri)) {
+        if (ManualOnlySites.matches(watch.url) || !RobotsRules.allowedBy(fetcher, uri)) {
             watch.status = "BLOCKED";
             watches.save(watch);
             unread(contest, watch.url, "A página não permite leitura automática. Acompanhe por conta própria.", count);

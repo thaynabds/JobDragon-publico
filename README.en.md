@@ -8,17 +8,17 @@
 
 > Language: [Português](README.md) | **English** | [Español](README.es.md)
 
-[![Version](https://img.shields.io/badge/version-1.7.2-7c3aed)](https://github.com/thaynabds/JobDragon-publico/releases/tag/v1.7.2)
+[![Version](https://img.shields.io/badge/version-1.8.0-7c3aed)](https://github.com/thaynabds/JobDragon-publico/releases/tag/v1.8.0)
 [![License](https://img.shields.io/badge/license-all%20rights%20reserved-6b7280)](#license)
 [![CI](https://github.com/thaynabds/JobDragon-publico/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/thaynabds/JobDragon-publico/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/tests-627%20passing-16a34a)](#quality-and-security)
+[![Tests](https://img.shields.io/badge/tests-636%20passing-16a34a)](#quality-and-security)
 [![Java](https://img.shields.io/badge/Java-21-ea580c)](src/jobdragon-api)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-16a34a)](src/jobdragon-api)
 [![React](https://img.shields.io/badge/React-19-0891b2)](src/jobdragon-web)
 
 **A job search platform live at [jobdragon.works](https://jobdragon.works): it finds jobs, shows how well they match and applies for you, in Brazil and abroad.**
 
-**Author:** [Thayná Batista da Silva](https://github.com/thaynabds) · **Repository:** [public](https://github.com/thaynabds/JobDragon-publico) · **Version:** 1.7.2
+**Author:** [Thayná Batista da Silva](https://github.com/thaynabds) · **Repository:** [public](https://github.com/thaynabds/JobDragon-publico) · **Version:** 1.8.0
 
 ## Use it now
 
@@ -149,7 +149,7 @@ Issues and PRs live in the main repository, which is private; the public mirror 
 
 ## Quality and security
 
-- **627 automated tests**: 376 in the API (unit and full-application integration tests), 180 in the dashboard, 56 in the MCP server and 15 in the browser extension. Plus an end-to-end browser test (Playwright) in CI and checks against the real running system: 26 smoke-test checks, 24 for notifications, 15 for an AI using Job Dragon through MCP, 29 for installation, and the real collection test.
+- **636 automated tests**: 383 in the API (unit and full-application integration tests), 182 in the dashboard, 56 in the MCP server and 15 in the browser extension. Plus an end-to-end browser test (Playwright) in CI and checks against the real running system: 26 smoke-test checks, 24 for notifications, 15 for an AI using Job Dragon through MCP, 29 for installation, and the real collection test.
 - **Coverage:** the build fails below 80% line coverage in critical modules. Overall API coverage is 91.9% (lines) today. The p95 of the main reads is at most 103 ms (target: 300 ms).
 - **CI on every push and PR:** tests for all five parts, dashboard lint, commit message checks and dependency scanning. Each run shows the test totals in its summary, and the test and coverage reports are kept as artifacts for 30 days.
 - **Security** ([details](docs/seguranca.md)):

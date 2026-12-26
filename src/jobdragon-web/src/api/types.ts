@@ -995,6 +995,8 @@ export interface PrefillField {
 
 /** Fonte que a pessoa cadastra para acompanhar oportunidades. A frequência é em horas (de 6 a 168). */
 export interface ContestSource {
+  /** O site proíbe leitura automática: a pessoa abre no navegador e olha. */
+  manualOnly?: boolean;
   id: string;
   name: string;
   kind: ContestKind;

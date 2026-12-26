@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
+import { useNavigate } from "react-router";
 
 import { api } from "../api/endpoints";
 import type { AreaNode, Contest, ContestInput, ContestKind, ContestStage, PrefillField } from "../api/types";
@@ -42,6 +43,7 @@ export function ContestsPage({ kinds = EXAM_KINDS }: { kinds?: ContestKind[] }) 
   const [profileFor, setProfileFor] = useState<Record<string, string>>({});
   const [prefill, setPrefill] = useState<{ contestId: string; fields: PrefillField[] } | null>(null);
   const isPrograms = !kinds.includes("CONCURSO");
+  const navigate = useNavigate();
   const run = async (action: () => Promise<unknown>, done?: string) => {
     setMessage(null);
     try {
@@ -61,6 +63,24 @@ export function ContestsPage({ kinds = EXAM_KINDS }: { kinds?: ContestKind[] }) 
       setEditId(null);
     }, t("common.saved"));
   };
+  /** Transforma em vaga para usar compatibilidade, assistente e candidatura. Repetir abre a mesma vaga. */
+  const track = (c: Contest) => run(async () => {
+    const stages = c.stages.map((s) => [s.title, s.deadline ?? s.date].filter(Boolean).join(": "));
+    const { data } = await api.createJob({
+      source: c.kind,
+      url: c.watches[0]?.url ?? c.stages.find((s) => s.url)?.url ?? null,
+      company: c.organ ?? c.board ?? c.name,
+      title: c.roleName ?? c.name,
+      location: c.city ?? null,
+      country: null,
+      workMode: null,
+      seniority: null,
+      description: [c.name, c.notes, ...stages].filter(Boolean).join("\n").slice(0, 20000),
+      requirements: [],
+      languages: [],
+    });
+    navigate(`/vagas/${data.id}`);
+  });
   const loadPrefill = async (contestId: string) => {
     const profileId = profileFor[contestId] ?? profiles.data?.[0]?.id;
     if (!profileId) return;
@@ -145,6 +165,7 @@ export function ContestsPage({ kinds = EXAM_KINDS }: { kinds?: ContestKind[] }) 
       {visible.map((c) => (
         <Card key={c.id} title={c.name} actions={(
           <>
+            <Button variant="primary" onClick={() => void track(c)}>{t("contests.track")}</Button>
             <Button onClick={() => edit(c)}>{t("common.edit")}</Button>
             <Button onClick={() => void run(() => api.scanContest(c.id), t("contests.scanned"))}>{t("contests.scan")}</Button>
             <Button variant="ghost" onClick={() => { if (window.confirm(t("common.confirmDelete"))) void run(() => api.deleteContest(c.id)); }}>{t("common.delete")}</Button>
