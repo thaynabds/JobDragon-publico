@@ -39,12 +39,13 @@ public class ContestSourceService {
 
     @Transactional
     public SourceView create(UUID userId, SourceRequest request) {
+        String url = webUrl(request.url());
+        var existing = sources.findByUserIdAndUrl(userId, url);
+        if (existing.isPresent()) {
+            return moveToOtherScreen(existing.get(), request);
+        }
         if (sources.countByUserId(userId) >= MAX_SOURCES) {
             throw DomainException.badRequest("source_limit", "Limite de fontes atingido");
-        }
-        String url = webUrl(request.url());
-        if (sources.existsByUserIdAndUrl(userId, url)) {
-            throw DomainException.conflict("source_exists", "Esta fonte já está cadastrada");
         }
         ContestSource source = new ContestSource();
         source.id = UUID.randomUUID();
@@ -57,6 +58,22 @@ public class ContestSourceService {
         source.createdAt = clock.instant();
         source.updatedAt = source.createdAt;
         return view(sources.save(source));
+    }
+
+    /**
+     * Concursos e Hackathons são telas separadas: uma fonte salva numa fica escondida na outra. Cadastrar o mesmo
+     * endereço escolhendo um tipo da outra tela traz a fonte para ela (issue #477); no mesmo grupo, é repetida.
+     */
+    private SourceView moveToOtherScreen(ContestSource source, SourceRequest request) {
+        if (request.kind() == null || (request.kind() == ContestKind.CONCURSO) == (source.kind == ContestKind.CONCURSO)) {
+            throw DomainException.conflict("source_exists", "Esta fonte já está cadastrada");
+        }
+        source.name = request.name().strip();
+        source.kind = request.kind();
+        source.frequencyHours = request.frequencyHours();
+        source.enabled = request.enabled() == null || request.enabled();
+        source.updatedAt = clock.instant();
+        return view(source);
     }
 
     /** Campos enviados mudam; os que faltam ficam como estão. A frequência é a que a pessoa escolheu. */
@@ -108,6 +125,7 @@ public class ContestSourceService {
     }
 
     private static SourceView view(ContestSource s) {
-        return new SourceView(s.id, s.name, s.kind, s.url, s.frequencyHours, s.enabled, s.lastCheckedAt, s.lastStatus);
+        return new SourceView(s.id, s.name, s.kind, s.url, s.frequencyHours, s.enabled, s.lastCheckedAt, s.lastStatus,
+                ManualOnlySites.matches(s.url) || "BLOCKED".equals(s.lastStatus));
     }
 }

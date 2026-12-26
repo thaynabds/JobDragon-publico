@@ -6,6 +6,19 @@ repositório principal; a lista completa está em [docs/historico-issues-prs.md]
 
 ## [Não lançado]
 
+## [1.8.0] - 2026-12-25
+
+### Alterado
+- Fontes em sites que proíbem leitura automática (LinkedIn, Indeed, Glassdoor, Instagram, Facebook, X, FGV Conhecimento) não são lidas: a tela mostra "Abrir e olhar" (#480).
+
+### Corrigido
+- Fontes: cadastrar em Hackathons um endereço salvo em Concursos (ou o contrário) traz a fonte para a tela, em vez de dizer que já existe sem mostrá-la (#477).
+
+### Adicionado
+- Teste de restauração do backup num comando, sem levar a chave privada ao servidor (#475).
+- Concursos, hackathons e programas podem virar vaga ("Acompanhar como vaga"), com compatibilidade, assistente, candidatura, funil, notas, contatos e anexos (#478).
+- Alerta quando a API dá muitos erros: a checagem externa avisa ao ver 10 ou mais erros 500 na última hora (#287).
+
 ## [1.7.2] - 2026-12-25
 
 ### Corrigido
@@ -821,7 +834,8 @@ Marco de versão, sem commits próprios em relação à tag anterior.
 - Núcleo da API: contas, perfis, vagas, compatibilidade, candidaturas de qualquer origem, Kanban, pendências e auditoria,
   rodando no PostgreSQL local.
 
-[Não lançado]: https://github.com/thaynabds/JobDragon-publico/compare/v1.7.2...develop
+[Não lançado]: https://github.com/thaynabds/JobDragon-publico/compare/v1.8.0...develop
+[1.8.0]: https://github.com/thaynabds/JobDragon-publico/compare/v1.7.2...v1.8.0
 [1.7.2]: https://github.com/thaynabds/JobDragon-publico/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/thaynabds/JobDragon-publico/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/thaynabds/JobDragon-publico/compare/v1.6.1...v1.7.0

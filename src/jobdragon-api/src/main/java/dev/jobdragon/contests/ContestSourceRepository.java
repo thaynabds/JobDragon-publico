@@ -17,7 +17,7 @@ interface ContestSourceRepository extends JpaRepository<ContestSource, UUID> {
 
     Optional<ContestSource> findByIdAndUserId(UUID id, UUID userId);
 
-    boolean existsByUserIdAndUrl(UUID userId, String url);
+    java.util.Optional<ContestSource> findByUserIdAndUrl(UUID userId, String url);
 
     long countByUserId(UUID userId);
 

@@ -37,6 +37,6 @@ public final class ContestSourceDtos {
     }
 
     public record SourceView(UUID id, String name, ContestKind kind, String url, int frequencyHours, boolean enabled,
-            Instant lastCheckedAt, String lastStatus) {
+            Instant lastCheckedAt, String lastStatus, boolean manualOnly) {
     }
 }

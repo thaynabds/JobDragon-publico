@@ -68,6 +68,9 @@ public class ContestSourceScanner {
     }
 
     private String scan(ContestSource source) {
+        if (ManualOnlySites.matches(source.url)) {
+            return "MANUAL";
+        }
         URI uri = URI.create(source.url);
         if (!RobotsRules.allowedBy(fetcher, uri)) {
             return "BLOCKED";

@@ -67,4 +67,13 @@ describe("painel de fontes de concursos e hackathons", () => {
       name: "Bootcamp X", kind: "HACKATHON", url: "https://example.org/x", frequencyHours: 24,
     }));
   });
+
+  it("site que proíbe leitura automática mostra o botão para abrir no navegador", async () => {
+    api.contestSources.mockResolvedValue({ data: [{ ...hackathon, url: "https://linkedin.com/showcase/x", manualOnly: true }] });
+    painel();
+    const link = await screen.findByRole("link", { name: /abrir e olhar|open and check/i });
+    expect(link.getAttribute("href")).toBe("https://linkedin.com/showcase/x");
+    expect(link.getAttribute("rel")).toContain("noopener");
+    expect(screen.queryByRole("checkbox")).toBeNull();
+  });
 });
